@@ -1,5 +1,5 @@
 // The third Instagram profile-grid panorama (grid6.html), English: "no ads", three posts that read as one picture,
-// each with a phone showing real English gameplay (frames from capture.js).
+// each with a phone showing real English gameplay (frames from grid6cap.js).
 //   NODE_PATH=$(npm root -g) node tools/marketing/reels/grid6.js <out dir> <raw dir with clips/>
 // Writes <out>/en/1-left.png, 2-middle.png, 3-right.png (1080x1080), the same with -3x4 (1080x1440, for the 3:4
 // profile grid) and preview.png / preview-3x4.png (the row side by side with the grid's thin gap).
@@ -9,8 +9,8 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const out = path.resolve(process.argv[2] || '.');
 const raw = path.resolve(process.argv[3] || '.');
-/* the three screens: the town with a big fleet, the holding, a dawn flight through the wind layers */
-const SHOTS = { town: 'clips/auto/0080.jpg', holding: 'clips/holding/0000.jpg', flight: 'clips/flight/0179.jpg' };
+/* the three screens (grid6cap.js): the full town with 380 balloons, the Balloon Show's finale, the marriage proposal */
+const SHOTS = { town: 'clips/gtown/0010.jpg', show: 'clips/gshow/0053.jpg', propose: 'clips/gpropose/0013.jpg' };
 (async () => {
   const imgs = {};
   for (const [k, f] of Object.entries(SHOTS)) imgs[k] = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(raw, f)).toString('base64');

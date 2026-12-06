@@ -25,11 +25,11 @@ canvas { display: block; }
    post. Big balloons float over the seams (x 1080 and 2160) and one thin gold rule runs under all three. */
 W = 3240; H = 1920;
 const cv = document.getElementById('c'); cv.width = W; cv.height = H; ctx = cv.getContext('2d');
-const TXT_X = 84, COL_W = 455, PHONE_X = 792, PHONE_Y = 1058, PHONE_W = 378, RULE_Y = 1538;
+const TXT_X = 84, COL_W = 455, PHONE_X = 798, PHONE_Y = 1050, PHONE_W = 410, RULE_Y = 1538;
 const POSTS = [
-  { icon: 'ad', head: ['NO', '*ADS.*'], sub: ['Not one.', 'The whole screen is yours.'], foot: 'NO BANNERS', shot: 'town', rot: .032 },
-  { icon: 'timer', head: ['NO', '*TIMERS.*'], sub: ['No energy bars.', 'Play as long as you like.'], foot: 'NO AD BREAKS', shot: 'holding', rot: -.03 },
-  { icon: 'balloon', head: ['JUST', '*FLY.*'], sub: ['Balloon Baron: Cappadocia', 'Free on the App Store'], foot: 'NO INTERRUPTIONS', shot: 'flight', rot: .034 },
+  { icon: 'ad', head: ['NO', '*ADS.*'], sub: ['Not one.', 'The whole screen is yours.'], foot: 'NO BANNERS', shot: 'town', rot: .032, lens: [600, 1660, 250], lensAt: [468, 1350, 130] },
+  { icon: 'timer', head: ['NO', '*TIMERS.*'], sub: ['No energy bars.', 'Play as long as you like.'], foot: 'NO AD BREAKS', shot: 'show', rot: -.03 },
+  { icon: 'balloon', head: ['JUST', '*FLY.*'], sub: ['Balloon Baron: Cappadocia', 'Free on the App Store'], foot: 'NO INTERRUPTIONS', shot: 'propose', rot: .034, lens: [482, 1310, 185], lensAt: [468, 1350, 130] },
 ];
 const loadI = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
@@ -91,6 +91,8 @@ async function draw(lang, shots) {
   spriteBalloon(SPRITES.near[1], 2124, 530, 112, .9, 2.4);
   /* the phones, real English gameplay */
   POSTS.forEach((p, i) => phoneShot(IMG[p.shot], 1080 * i + PHONE_X, PHONE_Y, PHONE_W, p.rot));
+  /* a gold-rimmed lens over the phone's lower corner, the spectacle up close (the same frame, enlarged) */
+  POSTS.forEach((p, i) => { if (p.lens) lens(IMG[p.shot], p.lens, 1080 * i + p.lensAt[0], p.lensAt[1], p.lensAt[2] / p.lens[2]); });
   /* the words: every one inside its own post */
   const big = fitSize(POSTS.flatMap(p => p.head), 300, COL_W);
   POSTS.forEach((p, i) => {
