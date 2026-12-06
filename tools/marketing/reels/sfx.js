@@ -18,8 +18,8 @@ const FFMPEG = process.env.FFMPEG || 'ffmpeg';
 
 /* the timelines: lib.js and reels.js run here without a page (only their constants and event lists are used) */
 const C = { Math, console }; vm.createContext(C);
-/* REELS_JS=noads.js: another set of reels (it replaces REELS[1..3] after reels.js, as noads.html does) */
-for (const f of ['lib.js', 'reels.js', ...(process.env.REELS_JS ? [process.env.REELS_JS] : [])]) vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), C);
+/* REELS_JS=noads.js (or noads.js,story.js): more reels, loaded after reels.js as noads.html / story.html load them */
+for (const f of ['lib.js', 'reels.js', ...(process.env.REELS_JS ? process.env.REELS_JS.split(',') : [])]) vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), C);
 if (process.env.TIMELINE) vm.runInContext(fs.readFileSync(path.resolve(process.env.TIMELINE), 'utf8'), C);
 const REELS = vm.runInContext('REELS', C);
 const JOBS = process.env.TIMELINE ? process.env.NAMES.split(',').map(n => [n, vm.runInContext('PREVIEW', C)]) : reels.map(n => ['reel' + n, REELS[n]]);

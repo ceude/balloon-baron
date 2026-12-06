@@ -25,13 +25,15 @@ Object.assign(DICT, {
   'Balonlarının pilotu yok. Birini kendin uçur ya da pilot al.': 'No pilot for your balloons. Fly one yourself or hire a pilot.', 'SON DAKİKA': 'BREAKING NEWS', 'BALON': 'BALLOON', 'SERVİSİ': 'SHUTTLE', 'İlerliyor': 'In progress', 'Rekor projesi': 'Record project',
   'Amirali sen uçuruyorsun': 'You fly the flagship', 'Amirali pilot uçuruyor': 'A pilot flies the flagship', 'Turistlere göre': 'By tourists',
   'Hedef: sağdaki iniş alanı.': 'Goal: the landing field on the right.', 'Yer ekibinin tam yanına, 40 m içine in.': 'Land right by the ground crew, within 40 m.',
-  'Bugün uçuş yasak': 'No flying today', 'Kusursuz iniş!': 'Perfect landing!', 'İniş alanının tam ortası.': 'Right in the middle of the landing field.', 'Fransa': 'France', 'Almanya': 'Germany', 'Hollanda': 'Netherlands', 'Birleşik Krallık': 'United Kingdom', 'İtalya': 'Italy', 'İspanya': 'Spain', 'Japonya': 'Japan', 'Çin': 'China', 'Kore': 'Korea', 'Rusya': 'Russia', 'Brezilya': 'Brazil',
+  'Bugün uçuş yasak': 'No flying today', 'TÖREN': 'CEREMONY', 'Kenan Arslan bir not bıraktı:': 'Kenan Arslan left a note:',
+  'Kapadokya şirketin artık dünyaya açılabilir. Dünya haritasında ilk yeni bölgen seni bekliyor.': 'Your Cappadocia company can now go global. Your first new region awaits on the world map.', 'Kusursuz iniş!': 'Perfect landing!', 'İniş alanının tam ortası.': 'Right in the middle of the landing field.', 'Fransa': 'France', 'Almanya': 'Germany', 'Hollanda': 'Netherlands', 'Birleşik Krallık': 'United Kingdom', 'İtalya': 'Italy', 'İspanya': 'Spain', 'Japonya': 'Japan', 'Çin': 'China', 'Kore': 'Korea', 'Rusya': 'Russia', 'Brezilya': 'Brazil',
   'HANGAR': 'HANGAR', 'EKİP': 'CREW', 'FİNANS': 'FINANCE', 'ŞİRKETLER': 'COMPANIES', 'AJANS': 'AGENCY', 'SATIŞ': 'SALES', 'OTEL': 'HOTEL', 'OTELLER': 'HOTELS',
 });
 const PAT = { 'Bilet (\\S+), (\\d+) (?:balon|balloons)': 'Ticket $1, $2 balloons', 'Bilet (.+)': 'Ticket $1', '(\\d+) koltuk': '$1 seats', '(\\d+) dışarıda': '$1 grounded',
   '(\\d+) pilot bekliyor': '$1 pilots waiting', '(\\d+) onarımda': '$1 in repair', '(\\d+) pilotu uyuyakaldı': '$1 pilot overslept', '(\\d+) yolcu sepette\\.': '$1 passengers in the basket.',
   'Amirali sen uçuruyorsun: yolcuları %25 fazla öder \\((.+)\\)\\.': 'You fly the flagship: its passengers pay 25% more ($1).', 'Pazar payın: %(\\d+)\\.': 'Your market share: $1%.', 'Pazar payın: %(\\d+)': 'Your market share: $1%',
   'Sarı bayrak −%(\\d+)': 'Yellow flag −$1%', 'Holding yatırımları \\+%(\\d+)': 'Holding investments +$1%', '(.+), gün (\\d+)': '$1, day $2', 'amiral balonundaki yolcular %25 fazla öder\\.': 'passengers in the flagship pay 25% more.', 'Bugünkü görev: ([^(]+?)( \\(\\+.+\\))?': "Today's mission: $1$2", '(\\+?[\\d.,]+) yolcu': '$1 passengers', 'Yolcu topla \\(1 balon\\)': 'Collect passengers (1 balloon)', '✓ ?Sigorta': '✓ Insurance', 'Kurucuyla uçuş:?': "Founder's flight", 'Tahmini': 'Expected', 'yolcu ·': 'passengers ·', 'Gün (\\d+) sabahına geç': 'On to the morning of day $1', 'Gün (\\d+)': 'Day $1', 'Yolcu topla \\((\\d+) balon\\)': 'Collect passengers ($1 balloons)', 'Tahmini (\\S+) yolcu · (.+)': 'Expected $1 passengers · $2',
+  '(?:Gün|Day) (\\d+)\\. (\\S+) göğündeki her üç balondan ikisi (.+) renklerinde\\. Hezarfen Usta gözleri dolu: .+': 'Day $1. Two of every three balloons in the sky over $2 fly the colors of $3. Master Hezarfen\'s eyes are wet: “Not even the day I flew from Galata to Üsküdar was I this proud, kid.”',
   'Yerde rüzgâr (\\d+) km/sa': 'Surface wind $1 km/h', '(\\d+) km/sa': '$1 km/h', 'İniş alanı (.+) km': 'Landing field $1 km', 'Gün (\\d+) gecesi': 'Night of day $1',
   'Balon Şöleni · (\\d+) balon': 'Balloon Show · $1 balloons', '(.+) Holding': '$1 Holding', 'Holding kasası (.+)': 'Holding cash $1', '(\\d+)\\. gün': 'Day $1' };
 
@@ -69,6 +71,10 @@ const SCENES = [
   /* the no-ads reels: up through the wind layers into the fast one (4x), and the last 90 m down onto the field (3x) */
   { id: 'climb', save: 'cap', prep: green + AP, frames: 150, step: 4, warm: 14000, go: () => { S.weather.mission = null; startFlight(16); } },
   { id: 'land', save: 'cap', prep: green + AP, frames: 130, step: 3, warm: 1000, until: 'FL.done || (FL.landing && FL.alt < 90)', go: () => { S.weather.mission = null; startFlight(16); } },
+  /* the story reel: the Baron of Cappadocia ceremony, the holding of a world baron, Maasai Mara */
+  { id: 'ceremony', save: 'cap', prep: green + "S.chapter = chap().length;", frames: 45, warm: 1200, go: () => { S.chapterNews = chap().length - 1; showChapter(); } },
+  { id: 'hqbaron', save: 'world', prep: "S.hold = Object.assign({}, S.hold, { offices: { nyc: 400, ist: 410 }, tvUntil: S.day + 9, rnd: 2, worldBaron: S.day });", frames: 45, warm: 2600, go: () => openHQ() },
+  { id: 'mara', save: 'world', prep: "S.barons.bri = S.day; switchRegion('mara'); document.querySelectorAll('.travel').forEach(e => e.remove());", frames: 45, warm: 3600 },
   { id: 'collect', save: 'cap', prep: green + fleet(60), frames: 90, warm: 200, go: () => $('go').click() },
   { id: 'auto', save: 'cap', prep: green + fleet(164) + ' nightOn = false;', frames: 150, warm: 1600,
     go: () => { nextPopup = () => {}; showPoach = () => {}; autoStart(); } },
