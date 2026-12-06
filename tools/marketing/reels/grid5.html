@@ -522,7 +522,7 @@ async function draw(lang) {
   for (let i = 0; i < 3; i++) { const cx = 540 + 1080 * i, cy = 840; ctx.save(); ctx.translate(cx, cy); ctx.scale(1, .36);
     const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, 560); rg.addColorStop(0, 'rgba(14,6,36,.42)'); rg.addColorStop(.6, 'rgba(14,6,36,.25)'); rg.addColorStop(1, 'rgba(14,6,36,0)'); ctx.fillStyle = rg; ctx.fillRect(-560, -560, 1120, 1120); ctx.restore(); }
   /* the headline: each post names its regions; the seams (x 1080, 2160) fall between words */
-  const head = [['CAPPADOCIA', '*& ALBUQUERQUE*', 'TURKEY  |  NEW MEXICO'], ['LUXOR', '*ON THE NILE*', 'EGYPT'], ['BRISTOL', '*& MAASAI MARA*', 'ENGLAND  |  KENYA']];
+  const head = [['CAPPADOCIA', '*& ALBUQUERQUE*', 'TÜRKIYE  |  USA'], ['LUXOR', '*ON THE NILE*', 'EGYPT'], ['BRISTOL', '*& MAASAI MARA*', 'UK  |  KENYA']];
   const big = fitSize(head.map(h => h[0]), 230, 800), sub = fitSize(head.map(h => h[1]), 120, 780);
   head.forEach(([a, b, c], i) => { const cx = 540 + 1080 * i; drawLine(a, cx, 790, big); drawLine(b, cx, 900, sub); label(c, cx, 966, 46, '#ffdc9a', { track: .3 }); });
   /* the line across the bottom, one phrase per post */
