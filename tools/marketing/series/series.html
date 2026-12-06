@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>From One Basket</title>
+<style>
+@font-face { font-family: BC; src: url(../../../BalloonBaron/Fonts/BarlowCondensed-ExtraBold.ttf); font-weight: 800; }
+@font-face { font-family: BC; src: url(../../../BalloonBaron/Fonts/BarlowCondensed-Bold.ttf); font-weight: 700; }
+@font-face { font-family: B; src: url(../../../BalloonBaron/Fonts/Barlow-Bold.ttf); font-weight: 700; }
+@font-face { font-family: B; src: url(../../../BalloonBaron/Fonts/Barlow-ExtraBold.ttf); font-weight: 800; }
+@font-face { font-family: B; src: url(../../../BalloonBaron/Fonts/Barlow-Regular.ttf); font-weight: 400; }
+html, body { margin: 0; background: #000; overflow: hidden; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="../../appstore/art.js"></script>
+<script src="../../appstore/v2/art2.js"></script>
+<script src="../reels/tr.js"></script>
+<script src="../reels/lib.js"></script>
+<script src="../reels/reels.js"></script>
+<script src="../reels/noads.js"></script>
+<script>
+/* the episode's timeline (ep<n>.js) is loaded by init(), then series.js draws it */
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+ctx = cv.getContext('2d');
+const addScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.body.appendChild(s); });
+let EPN;
+async function init(n, dir, counts, world, voice) {
+  EPN = n; CLIPDIR = dir; CLIPS = counts; WORLD_D = world;
+  await addScript(`ep${n}.js`); await addScript('series.js');
+  VOICE = voice || {};
+  await Promise.all(['800 40px BC', '700 40px BC', '700 40px B', '800 40px B', '800 40px Inter', '900 40px Inter', '700 40px Inter', '400 40px B'].map(f => document.fonts.load(f)));
+  ICON = await loadImg('../../../BalloonBaron/Assets.xcassets/AppIcon.appiconset/AppIcon.png');
+  buildDawn();
+  return EP.frames;
+}
+async function frame(f, q = .94) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  await EPISODES[EPN].draw(f);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  grainOverlay(f, .025);
+  return q === 'png' ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', q);
+}
+</script>
+</body>
+</html>

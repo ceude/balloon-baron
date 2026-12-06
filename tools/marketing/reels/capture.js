@@ -84,6 +84,9 @@ const SCENES = [
   { id: 'abq', save: 'world', prep: "switchRegion('abq');", frames: 45, warm: 3600 },
   { id: 'bri', save: 'world', frames: 45, warm: 600 },
   { id: 'holding', save: 'world', prep: "S.hold = Object.assign({}, S.hold, { offices: { nyc: 400, ist: 410 }, tvUntil: S.day + 9, rnd: 2 });", frames: 30, warm: 2600, go: () => openHQ() },
+  /* the series "From One Basket" (tools/marketing/series): Smugg Air's 120 balloons over the town, and the founder's one balloon for longer */
+  { id: 'fleet120', save: 'cap', prep: green + fleet(120), frames: 150, warm: 300 },
+  { id: 'early2', save: 'early', prep: green + "S.tut = { done: 1 };", frames: 150, warm: 400, go: () => { TUTA = null; $('tut').hidden = true; } },
   { id: 'show', save: 'cap', noStart: true, frames: 150, warm: 16500, at: { 0: () => { NIGHT.wait = 999; } },
     prep: "const sz = ['M','L','M','S','L']; while (S.balloons.length < 120) addBalloon(sz[S.balloons.length % 5]); S.bld = Object.assign({}, S.bld, { hangar: 6 }); S.showIds = S.balloons.map(b => b.id); S.showN = S.showIds.length; S.showTonight = S.day - 1;",
     go: () => startNight() },
