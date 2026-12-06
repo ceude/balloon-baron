@@ -25,12 +25,12 @@ Object.assign(DICT, {
   'Balonlarının pilotu yok. Birini kendin uçur ya da pilot al.': 'No pilot for your balloons. Fly one yourself or hire a pilot.', 'SON DAKİKA': 'BREAKING NEWS', 'BALON': 'BALLOON', 'SERVİSİ': 'SHUTTLE', 'İlerliyor': 'In progress', 'Rekor projesi': 'Record project',
   'Amirali sen uçuruyorsun': 'You fly the flagship', 'Amirali pilot uçuruyor': 'A pilot flies the flagship', 'Turistlere göre': 'By tourists',
   'Hedef: sağdaki iniş alanı.': 'Goal: the landing field on the right.', 'Yer ekibinin tam yanına, 40 m içine in.': 'Land right by the ground crew, within 40 m.',
-  'Fransa': 'France', 'Almanya': 'Germany', 'Hollanda': 'Netherlands', 'Birleşik Krallık': 'United Kingdom', 'İtalya': 'Italy', 'İspanya': 'Spain', 'Japonya': 'Japan', 'Çin': 'China', 'Kore': 'Korea', 'Rusya': 'Russia', 'Brezilya': 'Brazil',
+  'Bugün uçuş yasak': 'No flying today', 'Kusursuz iniş!': 'Perfect landing!', 'İniş alanının tam ortası.': 'Right in the middle of the landing field.', 'Fransa': 'France', 'Almanya': 'Germany', 'Hollanda': 'Netherlands', 'Birleşik Krallık': 'United Kingdom', 'İtalya': 'Italy', 'İspanya': 'Spain', 'Japonya': 'Japan', 'Çin': 'China', 'Kore': 'Korea', 'Rusya': 'Russia', 'Brezilya': 'Brazil',
   'HANGAR': 'HANGAR', 'EKİP': 'CREW', 'FİNANS': 'FINANCE', 'ŞİRKETLER': 'COMPANIES', 'AJANS': 'AGENCY', 'SATIŞ': 'SALES', 'OTEL': 'HOTEL', 'OTELLER': 'HOTELS',
 });
 const PAT = { 'Bilet (\\S+), (\\d+) (?:balon|balloons)': 'Ticket $1, $2 balloons', 'Bilet (.+)': 'Ticket $1', '(\\d+) koltuk': '$1 seats', '(\\d+) dışarıda': '$1 grounded',
   '(\\d+) pilot bekliyor': '$1 pilots waiting', '(\\d+) onarımda': '$1 in repair', '(\\d+) pilotu uyuyakaldı': '$1 pilot overslept', '(\\d+) yolcu sepette\\.': '$1 passengers in the basket.',
-  'Amirali sen uçuruyorsun: yolcuları %25 fazla öder \\((.+)\\)\\.': 'You fly the flagship: its passengers pay 25% more ($1).', 'Pazar payın: %(\\d+)\\.': 'Your market share: $1%.',
+  'Amirali sen uçuruyorsun: yolcuları %25 fazla öder \\((.+)\\)\\.': 'You fly the flagship: its passengers pay 25% more ($1).', 'Pazar payın: %(\\d+)\\.': 'Your market share: $1%.', 'Pazar payın: %(\\d+)': 'Your market share: $1%',
   'Sarı bayrak −%(\\d+)': 'Yellow flag −$1%', 'Holding yatırımları \\+%(\\d+)': 'Holding investments +$1%', '(.+), gün (\\d+)': '$1, day $2', 'amiral balonundaki yolcular %25 fazla öder\\.': 'passengers in the flagship pay 25% more.', 'Bugünkü görev: ([^(]+?)( \\(\\+.+\\))?': "Today's mission: $1$2", '(\\+?[\\d.,]+) yolcu': '$1 passengers', 'Yolcu topla \\(1 balon\\)': 'Collect passengers (1 balloon)', '✓ ?Sigorta': '✓ Insurance', 'Kurucuyla uçuş:?': "Founder's flight", 'Tahmini': 'Expected', 'yolcu ·': 'passengers ·', 'Gün (\\d+) sabahına geç': 'On to the morning of day $1', 'Gün (\\d+)': 'Day $1', 'Yolcu topla \\((\\d+) balon\\)': 'Collect passengers ($1 balloons)', 'Tahmini (\\S+) yolcu · (.+)': 'Expected $1 passengers · $2',
   'Yerde rüzgâr (\\d+) km/sa': 'Surface wind $1 km/h', '(\\d+) km/sa': '$1 km/h', 'İniş alanı (.+) km': 'Landing field $1 km', 'Gün (\\d+) gecesi': 'Night of day $1',
   'Balon Şöleni · (\\d+) balon': 'Balloon Show · $1 balloons', '(.+) Holding': '$1 Holding', 'Holding kasası (.+)': 'Holding cash $1', '(\\d+)\\. gün': 'Day $1' };
@@ -43,6 +43,19 @@ const clean = `S.hezQ = []; S.paper = null; S.paperNext = null; S.eventDue = fal
 const fleet = n => `S.barons = Object.assign({}, S.barons, { cap: 120 }); S.holding = 8760000; S.bld = Object.assign({}, S.bld, { hangar: 6 }); const sz = ['M','L','M','S','L']; while (S.balloons.length < ${n}) addBalloon(sz[S.balloons.length % 5]); while (S.pilots.length < ${n}) S.pilots.push({ id: S.nextId++, name: P_NAMES[S.pilots.length % P_NAMES.length] + ' ' + pilotInitial(S.pilots.length) + '.', lvl: 2, xp: 0, trait: null }); S.cash = ${Math.round(n * 18500)}; assignPilots();`;
 const green = "S.weather.flag = 'green'; const nw = newWeather; newWeather = () => { const w = nw(); w.flag = 'green'; return w; };";
 const noUI = "document.getElementById('sheet').style.visibility = 'hidden';";
+/* an autopilot for the flight clips (the no-ads reels): it holds the layer that blows hardest toward the landing field,
+   and vents down when a descent started now would end on the field (it integrates the layer winds on the way down) */
+const AP = `(() => { const uf = updateFlight;
+  const predict = f => { let x = f.x, a = f.alt, vx = f.vx; while (a > 0) { const w = windBase(a); vx += (w - vx) * (1 - Math.exp(-1 / 6)); x += vx; a -= a > 50 ? 2.3 : 1.1; } return x; };
+  updateFlight = dt => { const f = FL;
+    if (f && !f.done) { const W = S.weather, dir = Math.sign(W.target - f.x) || 1;
+      let bi = 1; for (const i of [1, 2, 3]) if (W.layers[i] * dir > W.layers[bi] * dir) bi = i;
+      let goal = CENTERS[bi];
+      if (!f.landing && f.alt > CENTERS[bi] - 40 && (W.target - predict(f)) * dir <= 0) f.landing = 1;
+      if (f.landing) goal = -60;
+      let vyg = Math.max(-2.3, Math.min(2.4, (goal - f.alt) / 25)); if (f.alt < 50 && goal < 0) vyg = Math.max(vyg, -1.1);
+      setBurn(f.vy < vyg - .05 && f.heat < .98); if (f.air) setVent(f.vy > vyg + .5); }
+    uf(dt); }; })();`;
 
 /* each scene loads a company, sets the moment up and records `frames` frames (`step` game frames apart) */
 const SCENES = [
@@ -53,6 +66,9 @@ const SCENES = [
   { id: 'empire', save: 'cap', prep: green + fleet(164), frames: 90, warm: 300 },
   { id: 'flight', save: 'cap', prep: green, frames: 180, warm: 500,
     go: () => startFlight(16), at: { 0: () => setBurn(true), 100: () => setBurn(false), 135: () => setBurn(true) } },
+  /* the no-ads reels: up through the wind layers into the fast one (4x), and the last 90 m down onto the field (3x) */
+  { id: 'climb', save: 'cap', prep: green + AP, frames: 150, step: 4, warm: 14000, go: () => { S.weather.mission = null; startFlight(16); } },
+  { id: 'land', save: 'cap', prep: green + AP, frames: 130, step: 3, warm: 1000, until: 'FL.done || (FL.landing && FL.alt < 90)', go: () => { S.weather.mission = null; startFlight(16); } },
   { id: 'collect', save: 'cap', prep: green + fleet(60), frames: 90, warm: 200, go: () => $('go').click() },
   { id: 'auto', save: 'cap', prep: green + fleet(164) + ' nightOn = false;', frames: 150, warm: 1600,
     go: () => { nextPopup = () => {}; showPoach = () => {}; autoStart(); } },
@@ -137,6 +153,7 @@ const SCENES = [
     await p.evaluate(() => { $('menu').hidden = true; $('hez').hidden = true; const st = document.createElement('style'); st.textContent = '#chirp { visibility: hidden !important; }'; document.head.appendChild(st); });
     if (sc.go) await p.evaluate(sc.go);
     await p.clock.runFor(sc.warm);
+    if (sc.until) for (let i = 0; i < 400 && !(await p.evaluate(sc.until)); i++) await p.clock.runFor(500);
     const n = PROBE ? 1 : sc.frames;
     for (let f = 0; f < n; f++) {
       if (sc.at && sc.at[f]) await p.evaluate(sc.at[f]);

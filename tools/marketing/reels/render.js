@@ -2,6 +2,7 @@
 // 1080x1920, 30 fps, H.264 yuv420p, faststart, no audio (the music is added in Instagram; cuts sit on a 120 BPM grid).
 //   NODE_PATH=$(npm root -g) node tools/marketing/reels/capture.js <raw>            (gameplay clips, see there)
 //   NODE_PATH=$(npm root -g) node tools/marketing/reels/render.js <raw> <out dir> [1 2 3]
+// PAGE=noads.html renders the no-ads reels (noads.js) instead.
 // STILLS=0,45,300 writes those frames as JPEGs (<out>/still-<reel>-<f>.jpg) instead of a video; COVER=f1,f2,f3 a PNG per reel.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -26,7 +27,7 @@ const covers = process.env.COVER ? process.env.COVER.split(',').map(Number) : nu
   for (const n of reels) {
     const p = await br.newPage({ viewport: { width: 1080, height: 1920 } });
     const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-    await p.goto('file://' + path.join(__dirname, 'reels.html'));
+    await p.goto('file://' + path.join(__dirname, process.env.PAGE || 'reels.html'));
     const frames = await p.evaluate(([n, d, c, w, l]) => init(+n, d, c, w, l), [n, 'file://' + clipsDir, counts, world, LANG]);
     if (covers) {
       const url = await p.evaluate(f => frame(f, 'png'), covers[reels.indexOf(n)]);

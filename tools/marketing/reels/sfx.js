@@ -18,7 +18,8 @@ const FFMPEG = process.env.FFMPEG || 'ffmpeg';
 
 /* the timelines: lib.js and reels.js run here without a page (only their constants and event lists are used) */
 const C = { Math, console }; vm.createContext(C);
-for (const f of ['lib.js', 'reels.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), C);
+/* REELS_JS=noads.js: another set of reels (it replaces REELS[1..3] after reels.js, as noads.html does) */
+for (const f of ['lib.js', 'reels.js', ...(process.env.REELS_JS ? [process.env.REELS_JS] : [])]) vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), C);
 if (process.env.TIMELINE) vm.runInContext(fs.readFileSync(path.resolve(process.env.TIMELINE), 'utf8'), C);
 const REELS = vm.runInContext('REELS', C);
 const JOBS = process.env.TIMELINE ? process.env.NAMES.split(',').map(n => [n, vm.runInContext('PREVIEW', C)]) : reels.map(n => ['reel' + n, REELS[n]]);
@@ -175,6 +176,39 @@ const S = {
     });
     return b;
   },
+  /* the prototype's own UI sounds (sfx() in prototype/balloon-baron.html, tone(f1, f2, dur, type, vol, delay)): a
+     triangle swept exponentially from f1 to f2, 10 ms attack, exponential decay */
+  uiclick(o) { return tones([[700, 500, .05]]); },
+  uicoin(o) { return tones([[988, 988, .12], [1319, 1319, .25, .09]]); },
+  fanfare(o) { return tones([523, 659, 784, 1047].map((f, i) => [f, f, .22, i * .1])); },
+  uitick(o) { return tones([[1500, 1300, .04]], 'sine'); },
+  /* a finger on glass: a tiny dry click */
+  tap(o) { const hp = biquad('hp', 2500, .7); let a = 0; return mono(.05, t => { a += 2 * Math.PI * 1800 / SR; return hp(noise()) * env(t, .0003, .004) * .9 + Math.sin(a) * env(t, .0005, .008) * .3; }); },
+  /* an error buzz: two harsh low square pulses */
+  buzz(o) {
+    const lp = biquad('lp', 1800, .8); let ph = 0;
+    return mono(.42, t => { ph += 110 / SR; const sq = (ph % 1) < .5 ? 1 : -1, on = (t < .16 || (t > .22 && t < .38)) ? 1 : 0; return lp(sq) * on * .5 * (1 - (t % .2) * 1.5); });
+  },
+  /* a pop-up notification: two quick soft glassy notes */
+  notif(o) { let a = 0, b2 = 0; return mono(.5, t => { a += 2 * Math.PI * 1318 / SR; b2 += 2 * Math.PI * 1976 / SR; return (Math.sin(a) * env(t, .002, .07) + (t > .09 ? Math.sin(b2) * env(t - .09, .002, .16) : 0)) * .6; }); },
+  /* digital glitch: bit-crushed noise bursts and a stuttering square */
+  glitch(o) {
+    const len = (o.len || 8) / FPS; let hold = 0, v = 0, ph = 0;
+    return mono(len, t => { if (hold-- <= 0) { hold = 20 + Math.floor(rnd() * 400); v = noise(); } ph += (200 + 1800 * (Math.floor(t * 40) % 3)) / SR; const sq = (ph % 1) < .5 ? .4 : -.4; return (v * .6 + sq * ((Math.floor(t * 60) % 2) ? 1 : 0)) * (1 - t / len * .5) * .7; });
+  },
+  /* the cheesy ad jingle: a bright square-wave tune in C major, eighth notes on the 120 BPM grid, o.len frames long */
+  jingle(o) {
+    const len = (o.len || 60) / FPS, b = buf(len), step = .25, mel = [72, 76, 79, 84, 79, 76, 77, 81, 84, 81, 79, 76, 74, 79, 83, 86], bass = [48, 48, 53, 55];
+    const hz = m => 440 * Math.pow(2, (m - 69) / 12), lp = biquad('lp', 3500, .7), lpb = biquad('lp', 600, .7); let p1 = 0, p2 = 0;
+    for (let i = 0; i < b.n; i++) {
+      const t = i / SR, n = Math.floor(t / step), tn = t - n * step, f = hz(mel[n % mel.length]), fb = hz(bass[Math.floor(n / 4) % 4]);
+      p1 += f / SR; p2 += fb / SR;
+      const lead = ((p1 % 1) < .25 ? 1 : -1) * env(tn, .003, .09) * .3, bs = ((p2 % 1) * 2 - 1) * env(tn, .003, .12) * .35;
+      const v = lp(lead) + lpb(bs), out = t > len - .03 ? (len - t) / .03 : 1;
+      b.L[i] = v * out; b.R[i] = v * out;
+    }
+    return b;
+  },
   /* Victor's laugh: formant-synthesised "ha"s. A glottal source (harmonics with a 1/k roll-off, falling pitch, jitter)
      and a breathy "h" through three resonators tuned to an open "a" (F1 760, F2 1180, F3 2550 Hz). */
   laugh(o) {
@@ -199,8 +233,21 @@ const S = {
     return b;
   },
 };
+function tones(list, type = 'triangle') {
+  const end = Math.max(...list.map(([, , d, dl = 0]) => d + dl)) + .06, b = buf(end);
+  for (const [f1, f2, d, dl = 0] of list) {
+    let ph = 0; const s0 = Math.floor(dl * SR);
+    for (let i = 0; i < (d + .05) * SR && s0 + i < b.n; i++) {
+      const t = i / SR, f = f1 * Math.pow(f2 / f1, Math.min(1, t / d)); ph += f / SR;
+      const w = type === 'sine' ? Math.sin(2 * Math.PI * ph) : 1 - 4 * Math.abs((ph % 1) - .5);
+      const e = t < .01 ? t / .01 : Math.max(0, Math.pow(.0001, (t - .01) / Math.max(.001, d - .01)));
+      b.L[s0 + i] += w * e * .8; b.R[s0 + i] += w * e * .8;
+    }
+  }
+  return b;
+}
 /* sound levels in the mix (before normalising) */
-const LEVEL = { build: .7, boom: 1, kick: .85, clap: .55, snare: .6, whoosh: .45, riser: .4, coin: .35, kaching: .55, fwoosh: .55, scratch: .6, bwomp: .6, tick: .3, tock: .3, pop: .4, ding: .4, shimmer: .45, laugh: 1.6 };
+const LEVEL = { build: .7, boom: 1, kick: .85, clap: .55, snare: .6, whoosh: .45, riser: .4, coin: .35, kaching: .55, fwoosh: .55, scratch: .6, bwomp: .6, tick: .3, tock: .3, pop: .4, ding: .4, shimmer: .45, laugh: 1.6, uiclick: .5, uicoin: .45, fanfare: .45, uitick: .35, tap: .5, buzz: .5, notif: .4, glitch: .4, jingle: .35 };
 /* a short room on a send, for claps, the laugh, bells */
 const SEND = { build: .15, clap: .25, snare: .2, laugh: .22, ding: .35, shimmer: .4, kaching: .25, pop: .2, bwomp: .2 };
 function room(L, R) {
