@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Balloon Baron no-ads grid</title>
+<style>
+@font-face { font-family: BC; src: url(../../../BalloonBaron/Fonts/BarlowCondensed-ExtraBold.ttf); font-weight: 800; }
+@font-face { font-family: BC; src: url(../../../BalloonBaron/Fonts/BarlowCondensed-Bold.ttf); font-weight: 700; }
+@font-face { font-family: B; src: url(../../../BalloonBaron/Fonts/Barlow-Bold.ttf); font-weight: 700; }
+html, body { margin: 0; background: #000; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="../../appstore/art.js"></script>
+<script src="../../appstore/v2/art2.js"></script>
+<script src="tr.js"></script>
+<script src="lib.js"></script>
+<script>
+/* (grid6) The third three-post panorama, "no ads": one dawn Cappadocia sky 3240 wide, cut by grid6.js into a full row
+   of three posts. Each post has a stacked headline on the left (NO ADS. / NO TIMERS. / JUST FLY.) and a phone on
+   the right with a real English gameplay frame (town, holding, flight). Drawn 3240x1920; grid6.js crops a square band
+   (y 520–1600) and a 3:4 band (y 340–1780), so every word and every phone sits inside y 560–1560 and inside its own
+   post. Big balloons float over the seams (x 1080 and 2160) and one thin gold rule runs under all three. */
+W = 3240; H = 1920;
+const cv = document.getElementById('c'); cv.width = W; cv.height = H; ctx = cv.getContext('2d');
+const TXT_X = 84, COL_W = 455, PHONE_X = 792, PHONE_Y = 1058, PHONE_W = 378, RULE_Y = 1538;
+const POSTS = [
+  { icon: 'ad', head: ['NO', '*ADS.*'], sub: ['Not one.', 'The whole screen is yours.'], foot: 'NO BANNERS', shot: 'town', rot: .032 },
+  { icon: 'timer', head: ['NO', '*TIMERS.*'], sub: ['No energy bars.', 'Play as long as you like.'], foot: 'NO AD BREAKS', shot: 'holding', rot: -.03 },
+  { icon: 'balloon', head: ['JUST', '*FLY.*'], sub: ['Balloon Baron: Cappadocia', 'Free on the App Store'], foot: 'NO INTERRUPTIONS', shot: 'flight', rot: .034 },
+];
+const loadI = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+
+/* the round gold mark above each headline: a struck-out AD, a struck-out stopwatch, a balloon */
+function mark(kind, cx, cy, r) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(10,2,22,.6)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 4;
+  const bg = ctx.createRadialGradient(cx, cy - r * .4, 0, cx, cy, r); bg.addColorStop(0, 'rgba(60,34,92,.85)'); bg.addColorStop(1, 'rgba(22,10,44,.85)');
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); ctx.shadowColor = 'transparent';
+  const gold = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r); gold.addColorStop(0, '#fff0c8'); gold.addColorStop(.5, '#ffc95a'); gold.addColorStop(1, '#ff9a4a');
+  ctx.strokeStyle = gold; ctx.fillStyle = gold; ctx.lineWidth = r * .085; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+  if (kind === 'ad') {
+    ctx.font = `800 ${r * 1.02}px BC`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.letterSpacing = `${r * .02}px`;
+    ctx.fillText('AD', cx, cy + r * .06);
+  } else if (kind === 'timer') {
+    const rr = r * .46, y = cy + r * .08;
+    ctx.lineWidth = r * .08; ctx.beginPath(); ctx.arc(cx, y, rr, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, y - rr); ctx.lineTo(cx, y - rr - r * .13); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r * .13, y - rr - r * .16); ctx.lineTo(cx + r * .13, y - rr - r * .16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx, y - rr * .62); ctx.moveTo(cx, y); ctx.lineTo(cx + rr * .45, y + rr * .2); ctx.stroke();
+  } else {
+    /* a small balloon: envelope, ropes, basket */
+    const R = r * .36, y = cy - r * .18;
+    ctx.beginPath(); ctx.moveTo(cx, y + R * 1.5);
+    ctx.bezierCurveTo(cx - R * .55, y + R * 1.1, cx - R * 1.05, y + R * .55, cx - R, y);
+    ctx.arc(cx, y, R, Math.PI, 0); ctx.bezierCurveTo(cx + R * 1.05, y + R * .55, cx + R * .55, y + R * 1.1, cx, y + R * 1.5); ctx.fill();
+    ctx.lineWidth = r * .04; ctx.beginPath(); ctx.moveTo(cx - R * .3, y + R * 1.42); ctx.lineTo(cx - R * .26, y + R * 1.85); ctx.moveTo(cx + R * .3, y + R * 1.42); ctx.lineTo(cx + R * .26, y + R * 1.85); ctx.stroke();
+    ctx.fillRect(cx - R * .32, y + R * 1.85, R * .64, R * .42);
+    ctx.fillStyle = 'rgba(40,20,70,.55)'; ctx.beginPath(); ctx.ellipse(cx, y, R * .32, R * .98, 0, 0, 7); ctx.fill();
+  }
+  if (kind !== 'balloon') {
+    /* the strike: a dark gap under a gold bar, corner to corner */
+    const a = Math.PI * .75, dx = Math.cos(a) * r * .72, dy = Math.sin(a) * r * .72;
+    ctx.strokeStyle = 'rgba(22,10,44,1)'; ctx.lineWidth = r * .24; ctx.beginPath(); ctx.moveTo(cx + dx, cy - dy); ctx.lineTo(cx - dx, cy + dy); ctx.stroke();
+    ctx.strokeStyle = gold; ctx.lineWidth = r * .1; ctx.beginPath(); ctx.moveTo(cx + dx, cy - dy); ctx.lineTo(cx - dx, cy + dy); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+async function draw(lang, shots) {
+  LANG = lang;
+  await Promise.all(['800 40px BC', '700 40px BC', '700 40px B'].map(f => document.fonts.load(f)));
+  const IMG = {}; for (const k in shots) IMG[k] = await loadI(shots[k]);
+  buildDawn();
+  const cam = { x: 0, y: 1080, z: 1 };
+  dawn({ t: 12, cam, count: 150, sun: [W / 2, HZ - 10], burn: 1 });
+  /* shade on the text side of each post, and over the ground */
+  for (let i = 0; i < 3; i++) {
+    const cx = 1080 * i + 300, cy = 960; ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 1.25);
+    const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, 470); rg.addColorStop(0, 'rgba(14,6,36,.42)'); rg.addColorStop(.55, 'rgba(14,6,36,.28)'); rg.addColorStop(1, 'rgba(14,6,36,0)');
+    ctx.fillStyle = rg; ctx.fillRect(-470, -470, 940, 940); ctx.restore();
+  }
+  let g = ctx.createLinearGradient(0, 340, 0, 760); g.addColorStop(0, 'rgba(14,6,36,.45)'); g.addColorStop(1, 'rgba(14,6,36,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 760);
+  g = ctx.createLinearGradient(0, 1300, 0, 1920); g.addColorStop(0, 'rgba(14,6,36,0)'); g.addColorStop(.35, 'rgba(14,6,36,.42)'); g.addColorStop(.62, 'rgba(14,6,36,.78)'); g.addColorStop(1, 'rgba(10,4,26,.92)'); ctx.fillStyle = g; ctx.fillRect(0, 1300, W, 620);
+  vig(.22);
+  /* the big balloons over the seams (x 1080, 2160), drawn before the phones so the phones sit in front */
+  spriteBalloon(SPRITES.hero, 1040, 545, 118, 1, 2.3);
+  spriteBalloon(SPRITES.near[1], 2124, 530, 112, .9, 2.4);
+  /* the phones, real English gameplay */
+  POSTS.forEach((p, i) => phoneShot(IMG[p.shot], 1080 * i + PHONE_X, PHONE_Y, PHONE_W, p.rot));
+  /* the words: every one inside its own post */
+  const big = fitSize(POSTS.flatMap(p => p.head), 300, COL_W);
+  POSTS.forEach((p, i) => {
+    const x = 1080 * i + TXT_X;
+    mark(p.icon, x + 62, 690, 60);
+    drawLine(p.head[0], x - 6, 790 + big * .78, big, { align: 'left' });
+    drawLine(p.head[1], x - 6, 790 + big * 1.58, big, { align: 'left' });
+    const ss = fitSize(POSTS.flatMap(q => q.sub), 42, COL_W, z => `700 ${z}px B`);
+    p.sub.forEach((s, k) => label(s, x, 790 + big * 1.58 + 90 + k * ss * 1.38, ss, k ? '#ffd28a' : '#fff1dc', { align: 'left', font: 'B', track: .01 }));
+  });
+  /* one thin gold rule under all three, broken around each post's phrase */
+  ctx.font = '800 58px BC'; ctx.letterSpacing = `${58 * .14}px`;
+  const gaps = POSTS.map((p, i) => { const w = ctx.measureText(p.foot).width; return [1080 * i + 540 - w / 2 - 36, 1080 * i + 540 + w / 2 + 36]; });
+  const rg = ctx.createLinearGradient(0, 0, W, 0); rg.addColorStop(0, 'rgba(255,201,90,0)'); rg.addColorStop(.06, 'rgba(255,201,90,.85)'); rg.addColorStop(.94, 'rgba(255,201,90,.85)'); rg.addColorStop(1, 'rgba(255,201,90,0)');
+  ctx.fillStyle = rg; let x = 0;
+  for (const [a, b] of gaps) { ctx.fillRect(x, RULE_Y - 2, a - x, 4); x = b; } ctx.fillRect(x, RULE_Y - 2, W - x, 4);
+  for (const [a, b] of gaps) for (const xx of [a, b]) { ctx.save(); ctx.translate(xx, RULE_Y); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#ffc95a'; ctx.fillRect(-6, -6, 12, 12); ctx.restore(); }
+  POSTS.forEach((p, i) => label(p.foot, 1080 * i + 540, RULE_Y + 20, 58, '#fff1dc', { w: 800, track: .14 }));
+  grainOverlay(3, .03);
+  return cv.toDataURL('image/png');
+}
+</script>
+</body>
+</html>
