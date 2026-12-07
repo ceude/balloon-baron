@@ -41,9 +41,9 @@ async function draw(lang) {
   g = ctx.createLinearGradient(0, 1240, 0, 1780); g.addColorStop(0, 'rgba(14,6,36,0)'); g.addColorStop(.6, 'rgba(14,6,36,.55)'); g.addColorStop(1, 'rgba(14,6,36,.8)'); ctx.fillStyle = g; ctx.fillRect(0, 1240, W, 680);
   vig(.25);
   /* the title, one word on each post */
-  const [l, r] = lang === 'tr' ? ['BALON', 'BARONU'] : ['BALLOON', 'BARON'];
-  drawLine(l, 540, 820, 250); drawLine(r, 1620, 820, 250);
-  label(tx('CAPPADOCIA'), 540, 885, 46, '#ffd28a', { track: .5 }); label(tx('ON THE APP STORE'), 1620, 885, 46, '#ffd28a', { track: .3 });
+  /* the game's name, Balloon Baron: Cappadocia, in every language (Turkey's store too) */
+  drawLine('BALLOON', 540, 820, 250, { noTx: 1 }); drawLine('BARON', 1620, 820, 250, { noTx: 1 });
+  label('CAPPADOCIA', 540, 885, 46, '#ffd28a', { track: .5, noTx: 1 }); label(tx('ON THE APP STORE'), 1620, 885, 46, '#ffd28a', { track: .3 });
   /* the line across the bottom, split at the seam */
   drawLine(tx('FROM ONE BASKET'), 540, 1500, 120); drawLine('*' + tx('TO A WORLD EMPIRE') + '*', 1620, 1500, 120);
   grainOverlay(3, .03);

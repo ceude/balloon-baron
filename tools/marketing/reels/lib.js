@@ -90,7 +90,7 @@ function kinetic(f, lines, cx, y, o = {}) {
   return yy;
 }
 function drawLine(line, cx, y, size, o = {}) {
-  line = tx(line);
+  if (!o.noTx) line = tx(line); /* o.noTx: the game's name, the same in every language */
   ctx.font = `800 ${size}px BC`; ctx.letterSpacing = `${-size * .01}px`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   const parts = segs(line), ws = parts.map(p => ctx.measureText(p.t).width), tot = ws.reduce((a, b) => a + b, 0);
   let x = o.align === 'left' ? cx : cx - tot / 2;
@@ -108,7 +108,7 @@ function drawLine(line, cx, y, size, o = {}) {
 }
 /* small tracked label (kickers, name tags) */
 function label(text, x, y, size, color = '#ffe6b8', o = {}) {
-  text = tx(text);
+  if (!o.noTx) text = tx(text);
   ctx.save(); ctx.font = `${o.w || 700} ${size}px ${o.font || 'BC'}`; ctx.letterSpacing = `${size * (o.track ?? .16)}px`; ctx.textAlign = o.align || 'center';
   ctx.shadowColor = 'rgba(10,2,20,.7)'; ctx.shadowBlur = size * .4; ctx.fillStyle = color; ctx.globalAlpha = o.alpha ?? 1;
   ctx.fillText(text, x + (o.align === 'left' ? 0 : size * (o.track ?? .16) / 2), y); ctx.restore();
@@ -532,8 +532,9 @@ function endCard(f, f0, head, o = {}) {
   if (f >= tf) {
     const k = eOut(prog(f, tf, tf + 8));
     ctx.save(); ctx.globalAlpha = k; ctx.translate(0, (1 - k) * 40);
-    drawLine('BALLOON BARON', cx, 1135, 150);
-    label('CAPPADOCIA', cx, 1205, 50, '#ffd28a', { track: .5 });
+    /* the name is Balloon Baron: Cappadocia in every store, Turkey's too */
+    drawLine('BALLOON BARON', cx, 1135, 150, { noTx: 1 });
+    label('CAPPADOCIA', cx, 1205, 50, '#ffd28a', { track: .5, noTx: 1 });
     ctx.restore();
   }
   const sf = f0 + B(3);

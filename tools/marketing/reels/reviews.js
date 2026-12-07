@@ -45,7 +45,7 @@ const RV_LANG = {
     ],
     hits: ['Influencer\'larla\nanlaş.', 'Otelleri\nsatın al.', 'Rakiplerini\nbatır.'],
     challenge: 'Sen yapabilir\nmisin?',
-    end: { name: 'Balon Baronu', sub: 'Kapadokya', promise: 'Reklam yok. Enerji beklemesi yok.', search: 'Balon Baronu', store: 'App Store\'da' },
+    end: { name: 'Balloon Baron', sub: 'Cappadocia', promise: 'Reklam yok. Enerji beklemesi yok.', search: 'Balloon Baron', store: 'App Store\'da' }, /* the name is the same in Turkey */
   },
   ja: {
     day: d => `${d}日目`,

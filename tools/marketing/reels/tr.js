@@ -39,7 +39,7 @@ const TR_TEXT = {
   'THEN': 'SONRA', '*OWN THE NIGHT.*': '*GECEYİ FETHET.*',
   'THE SKY HAS': 'YENİ BARON', 'A NEW *BARON.*': '*SENSİN.*',
   /* end card */
-  'BALLOON BARON': 'BALON BARONU', 'No ads. No energy timers.': 'Reklam yok. Enerji beklemesi yok.', 'ON THE APP STORE': 'APP STORE\'DA',
+  'BALLOON BARON': 'BALLOON BARON', /* the game's name is the same in Turkey: Balloon Baron: Cappadocia */ 'No ads. No energy timers.': 'Reklam yok. Enerji beklemesi yok.', 'ON THE APP STORE': 'APP STORE\'DA',
   /* grid */
-  'FROM ONE BASKET': 'TEK SEPETTEN', 'TO A WORLD EMPIRE': 'DÜNYA DEVİNE', 'BARONU': 'BARONU',
+  'FROM ONE BASKET': 'TEK SEPETTEN', 'TO A WORLD EMPIRE': 'DÜNYA DEVİNE',
 };
