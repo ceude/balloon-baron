@@ -23,6 +23,7 @@ CAST = {
     'chloe': ('af_heart', 'en-us', 1.0),
     'victor': ('bm_george', 'en-gb', .94),
     'hez': ('am_onyx', 'en-us', .9),
+    'mira': ('af_bella', 'en-us', 1.0),
 }
 FPS, SR, KSR, HOP = 30, 48000, 24000, 600
 

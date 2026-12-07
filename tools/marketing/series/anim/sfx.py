@@ -15,6 +15,7 @@ ASK = {  # name: what earshot is asked for
     'wind': 'gentle open wind', 'windsoft': 'gentle open wind', 'birds': 'morning birds ambience', 'thud': 'heavy thud landing on dirt',
     'cloth': 'cloth rustle', 'rewind': 'tape rewind', 'revwhoosh': 'reverse whoosh', 'whoosh': 'fast whoosh', 'boom': 'deep cinematic boom',
     'riser': 'riser tension', 'heart': 'soft heartbeat', 'shimmer': 'shimmer magic', 'drone': 'low drone ambience', 'fire': 'roaring fire whoosh',
+    'wings': 'large bird wings flapping', 'chime': 'soft magic chime', 'coin': 'coin collect', 'tap': 'ui click', 'build': 'three hammer hits on wood', 'notif': 'phone notification ping',
 }
 
 def cues(path):

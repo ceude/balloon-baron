@@ -177,12 +177,14 @@ function person(D, P) {
 
   /* far arm and far leg, darker, behind */
   if (part !== 'arm') {
+    if (D.behind) { sub('behind'); D.behind(C); }
     if (P.legs !== false) {
       const hipN = ax([-D.hw * lerp(.72, .18, k), 0]), hipF = ax([D.hw * lerp(.72, .3, k), 0]);
       const fN = P.footN || [-D.hw * lerp(.85, .2, k) - 4, 0], fF = P.footF || [D.hw * lerp(.85, .35, k) + 10, 0];
       sub('legF'); leg(D, C, hipF, fF, P.toeF || 0, true);
       sub('legN'); leg(D, C, hipN, fN, P.toeN || 0, false);
     }
+    if (D.skirt) { sub('skirt'); D.skirt(C); }
     if (D.backHair && !P.back) { sub('hairB'); D.backHair(C, headFrame(D, C)); }
     sub('armF'); arm(D, C, shF, P.armF || { a: .12, b: .25 }, P.handF || 'rest', true);
     if (D.scarf && !scarfNear(D, P)) { sub('scarfEnd'); scarfEnd(D, C, false); }
@@ -387,7 +389,7 @@ function mouth(D, x, y, F, V, ht) {
   if (h < 3.5 && !talk.teeth) {
     /* closed: one line that smiles or frowns */
     const mid = [x, y + smile * M.w * .12 + (talk.press ? 1 : 0)];
-    inkLine([lc, [lerp(lc[0], x, .5), lerp(lc[1], mid[1], .7)], mid, [lerp(rc[0], x, .5), lerp(rc[1], mid[1], .7)], rc], M.lw || 4, INK, .4);
+    inkLine([lc, [lerp(lc[0], x, .5), lerp(lc[1], mid[1], .7)], mid, [lerp(rc[0], x, .5), lerp(rc[1], mid[1], .7)], rc], M.lw || 4, M.ink || INK, .4);
     if (smile > .4) { inkLine([[lc[0] - 5, lc[1] + 1], [lc[0] - 2, lc[1] - 5]], 2.4, INK, .3); inkLine([[rc[0] + 5, rc[1] + 1], [rc[0] + 2, rc[1] - 5]], 2.4, INK, .3); }
     if (talk.bite) { g.fillStyle = '#fffaf0'; g.fillRect(x - w * .25, y - 1, w * .5, 5 * talk.bite); }
     return;
@@ -396,7 +398,7 @@ function mouth(D, x, y, F, V, ht) {
   const top = y - h * .18 - cornerUp * .2, bot = y + h * (.82 + .1 * round) + smile * M.w * .1;
   const pts = [lc, [lerp(lc[0], x, .45), top - h * .08 * (1 - round)], [x, top - h * .05], [lerp(rc[0], x, .45), top - h * .08 * (1 - round)], rc,
                [lerp(rc[0], x, .3), lerp(rc[1], bot, .75 + .2 * round)], [x, bot], [lerp(lc[0], x, .3), lerp(lc[1], bot, .75 + .2 * round)]];
-  const path = shape(pts, { fill: '#5b1d2a', lw: M.lw || 4, boil: .5 });
+  const path = shape(pts, { fill: '#5b1d2a', lw: M.lw || 4, boil: .5, ink: M.ink || INK });
   g.save(); g.clip(path);
   if (talk.teeth > .05 || jaw > .2) { g.fillStyle = '#fff8ec'; g.fillRect(x - w, top - h * .3, w * 2, h * (.18 + .25 * (talk.teeth || .3))); if (D.goldTooth) { g.fillStyle = '#ffcc33'; g.fillRect(x + w * .14, top - h * .3, w * .14, h * (.18 + .25 * (talk.teeth || .3))); } }
   if (talk.tongue > .05 || jaw > .35) { g.fillStyle = '#e8707a'; g.beginPath(); g.ellipse(x + w * .05, bot - h * .05, w * .3, h * .32 * Math.max(.5, talk.tongue || .5), 0, 0, TAU); g.fill(); }

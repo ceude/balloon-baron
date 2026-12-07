@@ -6,6 +6,7 @@
 //   --stills=1.2,3            full-size JPEGs; --cover=t → <out>/ep<n>-cover.png; --model → the model sheet
 //   (no option)               all frames → <out>/frames, then <out>/ep<n>-silent.mp4 (1080x1920, 30 fps, yuv420p, faststart)
 //   --workers=4 --range=a:b   parallel pages; only part of the film (frames already rendered are kept)
+//   --clips=<raw>/clips       the gameplay captures an episode composites (footage.js)
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const args = Object.fromEntries(process.argv.slice(4).map(a => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
@@ -13,11 +14,13 @@ const [voiceDir, out] = process.argv.slice(2, 4).map(p => path.resolve(p));
 const ep = args.ep || '1', FPS = 30;
 fs.mkdirSync(out, { recursive: true });
 const voice = JSON.parse(fs.readFileSync(path.join(voiceDir, 'voice.json'), 'utf8'));
+/* --clips=<raw>/clips: gameplay captures (tools/marketing/reels/capture.js) for the episodes that cut them in */
+const clipsDir = args.clips ? path.resolve(args.clips) : '', counts = clipsDir ? Object.fromEntries(fs.readdirSync(clipsDir).map(d => [d, fs.readdirSync(path.join(clipsDir, d)).filter(f => f.endsWith('.jpg')).length])) : {};
 async function page(br, mode) {
   const p = await br.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on('pageerror', e => console.log('[page error]', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('[page]', m.text()); });
   await p.goto('file://' + path.join(__dirname, 'film.html'));
-  const n = await p.evaluate(([e, v, m]) => init(e, v, m), [ep, voice, mode]);
+  const n = await p.evaluate(([e, v, m, c, k]) => init(e, v, m, c, k), [ep, voice, mode, clipsDir ? 'file://' + clipsDir : '', counts]);
   return { p, n };
 }
 const grab = async (p, t, q = .93) => Buffer.from((await p.evaluate(([t, q]) => frame(t, q), [t, q])).split(',')[1], 'base64');

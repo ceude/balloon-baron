@@ -122,7 +122,10 @@ a moving camera. No gameplay footage is needed (it may be cut in where a mechani
 | `anim/ui.js` | title chip, subtitles, labels, end tag (safe zone: nothing to read above y 250, below 1520, right of 930) |
 | `anim/sheet.js` | the model sheet (`render.js --model`): views, 12 expressions, mouth shapes. Check it after any design change |
 | `anim/ep1.js` | Part 1's timeline: storyboard, lines (frames), shots, sound cues. Data only (tts.py, sfx.py, mix.py read it) |
-| `anim/ep1-shots.js` | Part 1's shots: one function per shot, the set layout, Victor's balloon through the story (`vic(t)`) |
+| `anim/ep1-shots.js` | Part 1's shots: one function per shot, Victor's balloon through the story (`vic(t)`) |
+| `anim/stage.js` | the launch field shared by all episodes: set constants (GY, HOR, LBX, VBX), `poseKF`, `arms`, `beat`, the balloons and baskets as set pieces, `setBG`, dust |
+| `anim/footage.js` | gameplay windows: on-demand clip frames, `panel()`, `tapAt()` |
+| `anim/ep2.js`, `anim/ep2-shots.js`, `anim/sheet2.js` | Part 2: timeline and storyboard, shots, the model sheet for Hezarfen and Mira |
 | `anim/film.html`, `anim/render.js` | the page and the headless renderer (frames in parallel, sheets, strips, stills, cover) |
 | `anim/sfx.py` | the effects bed: earshot takes (asked for in words) + a synthesised balloon burner, placed by the cue list |
 
@@ -159,7 +162,26 @@ golden dream, purple shadow, cool departure, night to dawn). Faces stay above y 
 `#3e8a4a`, auburn hair `#a8432a`, gold drop earrings, loose strand at her temple. Victor: purple trousers `#3a1a5a`,
 black boots, grey-blue eyes, gold cuffs, lapels piped gold, crown pin, gold cravat, goggles `#7fcfe0` in brass on the
 forehead, one gold tooth. Hezarfen still needs a rig (start from VICTOR's proportions, robe as a long hem, wings as
-ribbons behind the torso, kavuk in `frontHair`).
+ribbons behind the torso, kavuk in `frontHair`). Done in Part 2: `HEZ` below.
+
+**Hezarfen (`HEZ`, from Part 2).** After the prototype's `HEZ_AV`: tall rounded white kavuk with fold lines, a gold
+flame flickering on top and a red jewel on the wrap, black temples, straight black brows, black beard to a soft point
+with a moustache, warm-red lips (so his lip sync shows on the beard), warm brown skin `#d59468`, crimson robe
+`#7e1b28` with gold trim down the front and a gold hem, falling to his boots (`skirt` hook), cream wings `#f6ead6`
+with tan under-feathers `#dcc39a` (`behind` hook; `P.wings = {open 0..1, flap, rate}`: folded, spread, flying). Warm,
+proud, a grandfather's patience. Voice `am_onyx`, speed .9. Subtitle `#ffc35a`.
+
+**Mira (`MIRA`, from Part 2).** Leo's first and best pilot. Young woman, warm brown skin `#c68a5e`, dark eyes, dark curls
+at the temples and nape; bright magenta headscarf `#ff4f9a` with cream dots, its knot tails flying behind her; amber
+aviator goggles pushed up on it; brown leather flight jacket `#8a5a32` with a sheepskin collar and a small gold wing
+badge; khaki trousers `#5e6248`; dark boots. Confident, quick grin, salutes. Voice `af_bella`. Subtitle `#ff7ab8`.
+
+**Gameplay in the animation (from Part 2).** `footage.js` composites the reels' captures: `panel(id, frame, box, crop,
+{k, from})` opens a framed window of the game (Hezarfen sweeps it open with a wing), `tapAt()` shows a finger tap,
+`render.js --clips=<raw>/clips` points the page at the captures. Clip frames load on demand. Part 2's scenes are in
+`../reels/capture.js` (`collect1`, `crew2`, `hangar2`, `poach2`, `town10d`); each sets `S.day` so the game's own Day
+counter is the series' clock (Day 2, 12, 25, 40). Layout: the window across the top (y 260 to about 940), the
+characters big below it with their faces around y 1000-1250, chips on the window's lower edge, subtitles under them.
 
 **Reusing it for Parts 2–6.** Copy `anim/ep1.js` and `anim/ep1-shots.js` to `ep<n>.js` / `ep<n>-shots.js`; keep the set
 constants (GY, HOR, LBX) so places stay put; write the storyboard into the timeline's header first (reads in order,

@@ -16,6 +16,7 @@ CHAIN = {
     'chloe': 'highpass=f=110,equalizer=f=3600:t=q:w=1.2:g=2',
     'victor': 'highpass=f=80,equalizer=f=5500:t=q:w=1:g=2.5',
     'hez': 'highpass=f=60,equalizer=f=180:t=q:w=1:g=2',
+    'mira': 'highpass=f=110,equalizer=f=3400:t=q:w=1.2:g=2',
 }
 COMP = 'acompressor=threshold=-22dB:ratio=3:attack=4:release=90:makeup=2'
 

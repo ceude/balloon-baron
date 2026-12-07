@@ -52,6 +52,27 @@ Object.assign(PAT, {
   'Orta sepet · (.+)': 'Medium basket · $1',
 });
 
+/* Part 2 of the series: the Crew page, the hangar card and the poach card */
+Object.assign(DICT, {
+  'Her sabah bir mezun başvurur. Mezunlar ömür boyu %30 daha ucuza çalışır. 10 pilotla günde ~€450 tasarruf.': 'Every morning one graduate applies. Graduates work for 30% less for life. With 10 pilots that saves ~€450 a day.',
+  'Kapasite: 12 balon. Balonların günlük bakım gideri %15 azalır.': 'Capacity: 12 balloons. Daily balloon upkeep drops 15%.',
+  'Hikâyeci: Yörenin efsanelerini anlatır: yorumlar parlar, popülerlik.': 'Storyteller: tells the local legends: reviews shine, popularity.',
+  'Temkinli: Kaza riski %25 düşük.': 'Careful: 25% lower accident risk.',
+  'Gözü kara: Kaza riski %30 yüksek, ama yolcular bayılır: her uçuşta popülerlik.': 'Daredevil: 30% higher accident risk, but passengers love it: popularity on every flight.',
+  'Gece kuşu: Maaşı %15 düşük, ama arada sabah geç kalır.': 'Night owl: 15% lower wage, but sometimes late in the morning.',
+  'Pilotlar her sabah otomatik dağıtılır: en kıdemli pilot en büyük balona, çaylaklar küçüklere. İstersen pilota dokunup balonunu kendin seç; o pilot o balonda kalır. Pilot yetmezse önce küçük balonlar yerde kalır. Halka, bir sonraki seviyeye kadar tecrübeyi gösterir.': 'Pilots are assigned every morning: the most senior pilot gets the biggest balloon, rookies the small ones. Tap a pilot to choose their balloon yourself; they stay on it. If pilots run short, the small balloons stay on the ground first. The ring shows the experience to the next level.',
+  '✓ Bakım atölyesi': '✓ Maintenance workshop',
+  'Kapasite: 24 balon. Bakım %30 azalır, zarflar %15 daha yavaş yıpranır.': 'Capacity: 24 balloons. Upkeep drops 30%, envelopes wear 15% slower.',
+});
+Object.assign(PAT, {
+  '(€[\\d.]+)/gün, kaza riski ×([\\d,]+)': '$1/day, accident risk ×$2',
+  '(€[\\d.]+)/gün, kaza riski ×([\\d,]+) \\((.+)\\)': '$1/day, accident risk ×$2 ($3)',
+  '(€[\\d.]+)/gün, kaza riski ×([\\d,]+)\\. (.+) balonunda\\. En üst seviye\\.': '$1/day, accident risk ×$2. Flies $3. Top level.',
+  '(.+) pilotunu istiyor': '$1 wants your pilot', '(.+) · onarımda · (.+)': '$1 · in repair · $2',
+  'Lisansın düşmemesi için en az (\\d+) günde bir kendin uçmalısın\\. Kalan süre: (\\d+) gün\\. Düşerse diğer balonların yerde kalır\\.': 'To keep your license, fly yourself at least once every $1 days. Days left: $2. If it lapses, your other balloons stay on the ground.',
+  'Çaylak ×([\\d,]+), (.+)': 'Rookie ×$1, $2', 'Deneyimli ×([\\d,]+), (.+)': 'Experienced ×$1, $2', 'Temkinli ×([\\d,]+)': 'Careful ×$1', 'Gözü kara ×([\\d,]+)': 'Daredevil ×$1',
+});
+
 /* Turkish reels: the prototype's own words, nothing translated */
 const TR = process.env.REEL_LANG === 'tr';
 if (TR) { for (const k in DICT) delete DICT[k]; for (const k in PAT) delete PAT[k]; }
@@ -113,6 +134,19 @@ const SCENES = [
   { id: 'show', save: 'cap', noStart: true, frames: 150, warm: 16500, at: { 0: () => { NIGHT.wait = 999; } },
     prep: "const sz = ['M','L','M','S','L']; while (S.balloons.length < 120) addBalloon(sz[S.balloons.length % 5]); S.bld = Object.assign({}, S.bld, { hangar: 6 }); S.showIds = S.balloons.map(b => b.id); S.showN = S.showIds.length; S.showTonight = S.day - 1;",
     go: () => startNight() },
+  /* "From One Basket" Part 2: the first balloon's passengers, hiring Mira on the Crew page, the hangar upgrade, and
+     Smugg Air's poach offer for her (the rival renamed, purple and gold, offering double pay) */
+  { id: 'collect1', save: 'early', prep: green + "S.tut = { done: 1 };", frames: 90, warm: 400, go: () => { TUTA = null; $('tut').hidden = true; $('go').click(); } },
+  { id: 'crew2', save: 'cap', frames: 75, warm: 600,
+    prep: green + "S.day = 12; S.lastSelfFly = 10; S.balloons = S.balloons.slice(0, 3); S.pilots = S.pilots.slice(0, 1); S.cash = 60000; newCandidates(); S.candidates[0].name = 'Mira K.'; S.candidates[0].lvl = 2;",
+    go: () => { openPage('crew'); const t = document.querySelector('[data-sec=hire]'); if (t) t.scrollIntoView({ block: 'start' }); },
+    at: { 40: () => { const b = document.querySelector('[data-sec=hire] .item button'); if (b) b.click(); const t = document.querySelector('[data-sec=hire]'); if (t) t.scrollIntoView({ block: 'start' }); } } },
+  { id: 'hangar2', save: 'cap', frames: 60, warm: 600, prep: green + "S.day = 25; S.balloons = S.balloons.slice(0, 8); S.bld = Object.assign({}, S.bld, { hangar: 1 }); S.cash = 90000;",
+    go: () => buildingCard('hangar'), at: { 30: () => { const b = document.querySelector('#menu .bcard button.big'); if (b) b.click(); } } },
+  { id: 'poach2', save: 'cap', frames: 60, warm: 600,
+    prep: green + fleet(10).replace('cap: 120', 'cap: 0').replace('S.holding = 8760000;', '') + " S.day = 40; const r = S.rivals[0]; r.name = 'Smugg Air'; r.col = '#6a2fa0'; r.col2 = '#e8b84a'; r.alive = true; const p = S.pilots[0]; p.name = 'Mira K.'; p.lvl = 3; S.poach = { ri: 0, pid: p.id, wage: pilotWage(p) * 2 };",
+    go: () => showPoach() },
+  { id: 'town10d', save: 'cap', prep: green + fleet(10).replace('cap: 120', 'cap: 0').replace('S.holding = 8760000;', '') + ' S.day = 40;', frames: 60, warm: 300 },
 ];
 
 (async () => {

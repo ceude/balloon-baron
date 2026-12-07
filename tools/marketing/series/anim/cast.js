@@ -314,3 +314,118 @@ function burner(x, y, s, k, t) {
   } else { g.fillStyle = '#7ac8ff'; g.beginPath(); g.ellipse(0, -24, 4, 7, 0, 0, TAU); g.fill(); }
   g.restore();
 }
+
+/* ---------- HEZARFEN (the game's mentor, after the prototype's HEZ_AV portrait) ---------- */
+/* Tall white kavuk with a gold flame and a red jewel, black beard and moustache, straight black brows, warm brown skin,
+   a crimson robe with gold trim down to his boots, cream feathered wings (tan under-feathers). P.wings = {open 0..1,
+   flap 0..1 (amplitude), rate}: folded behind him, spread for a landing or a lesson, flapping in flight. */
+const HEZ = {
+  id: 'hez', seed: 5.5, thigh: 100, shin: 92, ankle: 18, torso: 168, sw: 66, hw: 56, hem: 26, belly: 14, chest: 10,
+  neckL: 12, neckW: 38, rx: 84, ry: 92, jaw: .12, upper: 92, fore: 86, armW: 40, legW: 44, handR: 19, footL: 46,
+  c: { skin: '#d59468', skinSh: '#b5734c', lid: '#c8865b', jacket: '#7e1b28', jacketSh: '#5a1019', jacketLt: '#c04a58', trousers: '#5a1019', trousersSh: '#3e0a12', boots: '#4a2a1a', sclera: '#fff8ee' },
+  cuff: '#e8b04a',
+  eye: { sep: 31, y: 0, rx: 14, ry: 13, iris: 9.5, col: '#2a1a10' }, lid0: .08, lash: 4.6,
+  brow: { gap: 8, w: 11, col: '#1a110c' },
+  mouth: { w: 34, h: 32, lw: 6, ink: '#c0705a' }, mouthY: 70, noseY: 24,
+  nose(x, y, ht) { shape([[x - 2 + ht * 4, y - 22], [x + 10 + ht * 10, y + 8], [x + 2, y + 12], [x - 10, y + 8]], { fill: '#bb7a50', lw: 3.2, boil: .5 }); },
+  faceDetail(fx, Hh, F) {                                     /* the beard: cheek to cheek, down to a soft point */
+    const { rx, ry, ht } = Hh, bx = fx * .6;
+    const pts = [[-rx * .9 + bx * .5, ry * .1], [-rx * .82 + bx * .6, ry * .62], [-rx * .45 + bx, ry * 1.12], [bx * 1.1, ry * 1.5], [rx * .45 + bx, ry * 1.12], [rx * .82 + bx * .6, ry * .62], [rx * .9 + bx * .5, ry * .1], [rx * .55 + bx, ry * .38], [bx, ry * .5], [-rx * .55 + bx, ry * .38]];
+    shape(pts, { fill: '#2a1b14', lw: 3.6, shade: () => { g.strokeStyle = 'rgba(90,60,40,.6)'; g.lineWidth = 2.4; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(-rx * .5 + i * rx * .25 + bx, ry * .6); g.quadraticCurveTo(-rx * .4 + i * rx * .2 + bx, ry * 1.0, bx + (i - 2) * 6, ry * 1.4); g.stroke(); } } });
+  },
+  mouthDetail(x, y, F, V, ht) {                               /* moustache over the mouth, lifting with the jaw */
+    const lift = V ? V.jaw * 5 : 0, sp = 1 - .25 * Math.abs(ht);
+    shape([[x - 46 * sp, y - 2], [x - 28 * sp, y - 26 - lift], [x, y - 22 - lift], [x + 28 * sp, y - 26 - lift], [x + 46 * sp, y - 2], [x + 26 * sp, y - 14 - lift], [x, y - 13 - lift], [x - 26 * sp, y - 14 - lift]], { fill: '#1a110c', lw: 2.6 });
+  },
+  neckwear(C) { const { ax, torsoL } = C; inkLine([ax([-C.back * .55, -torsoL + 6]), ax([0, -torsoL + 30]), ax([C.front * .55, -torsoL + 6])], 6, '#e8b04a', .5); },
+  torsoDetail(C) {
+    const { ax, torsoL, k } = C, zx = lerp(0, C.front * .45, k);
+    for (const d of [-12, 12]) inkLine([ax([zx + d * .4, -torsoL + 24]), ax([zx + d, -torsoL * .4]), ax([zx + d * 1.6, HEZ.hem])], 5, '#e8b04a', .5);
+    inkLine([ax([-C.back * .8, -torsoL * .25]), ax([C.front * .6, -torsoL * .22])], 4, '#c8902a', .5);
+  },
+  skirt(C) {                                                  /* the robe falls to his boots */
+    const { ax } = C, top = HEZ.hem - 10, y1 = -(HEZ.ankle + 14) - ax([0, 0])[1];
+    const P = [ax([-HEZ.hw - 6, top]), ax([HEZ.hw + 8 + HEZ.belly * C.k, top]), ax([HEZ.hw + 40, y1]), ax([HEZ.hw * .2, y1 + 8]), ax([-HEZ.hw - 34, y1])];
+    shape(P, { fill: HEZ.c.jacket, lw: 4, shade: () => { g.fillStyle = rgba(HEZ.c.jacketSh, .6); const a = ax([-HEZ.hw - 40, top]); g.fillRect(a[0], a[1], 60, 400); g.strokeStyle = '#e8b04a'; g.lineWidth = 6; g.beginPath(); g.moveTo(...ax([-HEZ.hw - 34, y1 - 8])); g.lineTo(...ax([HEZ.hw * .2, y1])); g.lineTo(...ax([HEZ.hw + 40, y1 - 8])); g.stroke(); g.strokeStyle = rgba(HEZ.c.jacketSh, .8); g.lineWidth = 3; for (const x of [-20, 20]) { g.beginPath(); g.moveTo(...ax([x, top + 10])); g.lineTo(...ax([x * 1.8, y1 - 10])); g.stroke(); } } });
+  },
+  behind(C) {                                                 /* the wings */
+    const W = C.P.wings || { open: 0 }, t = C.t, { ax, torsoL } = C;
+    const base = ax([-C.back * .15, -torsoL * .8]);
+    for (const s of [-1, 1]) {
+      const flap = (W.flap || 0) * Math.sin(t * (W.rate || 9) * TAU / 3 + (s > 0 ? .25 : 0));
+      const th = lerp(.28, 2.05, W.open) + flap * .55 + (s > 0 ? -.12 : 0), L = lerp(250, 330, W.open) * (s > 0 ? .9 : 1), Wd = lerp(85, 120, W.open);
+      const d = [s * Math.sin(th), Math.cos(th)], n = [s * Math.cos(th), -Math.sin(th)];
+      const B = add2(base, [s * 22, 0]), at = (u, off) => [B[0] + d[0] * L * u + n[0] * off, B[1] + d[1] * L * u + n[1] * off];
+      const layer = (col, sc, dy, scal) => {
+        const top = [], bot = [];
+        for (let i = 0; i <= 8; i++) { const u = i / 8; top.push(at(u * sc, -s * (14 + 26 * Math.sin(Math.PI * u)) )); }
+        for (let i = 8; i >= 0; i--) { const u = i / 8, w = Wd * sc * (1 - .75 * u) * (1 + (scal && i % 2 ? .18 : 0)); bot.push(at(u * sc, s * (w + dy))); }
+        shape(top.concat(bot), { fill: s > 0 ? mixCol(col, '#9a8a70', .25) : col, lw: 3.4, sharp: false, shade: () => { for (let i = 0; i < 7; i++) { const u = (i + .5) / 7, p = at(u * sc, s * Wd * sc * (1 - .75 * u) * .55); g.fillStyle = rgba('#c9ad80', .35); g.beginPath(); g.ellipse(p[0], p[1], 22 * sc, 40 * sc * (1 - .5 * u), Math.atan2(d[1], d[0]), 0, TAU); g.fill(); } g.strokeStyle = 'rgba(150,120,80,.55)'; g.lineWidth = 2.2; for (let i = 1; i < 7; i++) { const u = i / 7, p0 = at(u * sc * .9, 0), p1 = at(u * sc * .75, s * Wd * sc * (1 - .7 * u)); g.beginPath(); g.moveTo(...p0); g.lineTo(...p1); g.stroke(); } } });
+      };
+      boilSeed('wing' + s); layer('#dcc39a', 1.02, 18, true); layer('#f6ead6', .92, 0, false);
+    }
+  },
+  frontHair(C, Hh) {                                          /* the kavuk */
+    const { rx, ry, ht, t } = Hh, ox = ht * rx * .2;
+    const dome = []; for (let i = 0; i <= 14; i++) { const a = Math.PI + i / 14 * Math.PI; dome.push([Math.cos(a) * rx * .74 + ox, -ry * .9 + Math.sin(a) * ry * 1.05]); }
+    shape([[rx * .74 + ox, -ry * .62], [-rx * .74 + ox, -ry * .62], ...dome], { fill: '#f6f1e7', lw: 4, shade: () => { g.fillStyle = 'rgba(200,185,160,.45)'; g.beginPath(); g.ellipse(-rx * .45 + ox, -ry * 1.3, rx * .35, ry * .7, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(205,191,166,.8)'; g.lineWidth = 3; for (const k of [-.4, 0, .4]) { g.beginPath(); g.moveTo(ox + k * rx * .9, -ry * .7); g.quadraticCurveTo(ox + k * rx * .7, -ry * 1.5, ox + k * rx * .2, -ry * 1.9); g.stroke(); } } });
+    shape(ellPts(ox * .8, -ry * .68, rx * 1.12, ry * .3, 20), { fill: '#ece3d2', lw: 4, shade: () => { g.strokeStyle = '#cdbfa6'; g.lineWidth = 3; for (const yy of [-.08, .08]) { g.beginPath(); g.ellipse(ox * .8, -ry * .68 + yy * ry, rx * 1.0, ry * .2, 0, Math.PI * .1, Math.PI * .9); g.stroke(); } } });
+    /* the gold flame on top of the kavuk: it flickers */
+    const fx = ox, fy = -ry * 1.9, sw = .12 * Math.sin(t * 6) + .06 * Math.sin(t * 9.7);
+    shape([[fx - 16, fy + 6], [fx - 20, fy - 30], [fx - 6 + sw * 40, fy - 70], [fx + 6 + sw * 70, fy - 108], [fx + 18, fy - 50], [fx + 16, fy + 6]], { fill: '#e8b04a', lw: 3, shade: () => { g.fillStyle = '#ffdf80'; g.beginPath(); g.ellipse(fx, fy - 30, 6, 18, 0, 0, TAU); g.fill(); } });
+    const jx = ox * 1.2 + ht * rx * .2;
+    shape(ellPts(jx, -ry * .66, 11, 13, 12), { fill: '#c0202a', lw: 3, shade: () => { g.fillStyle = 'rgba(255,200,200,.8)'; g.beginPath(); g.arc(jx + 3, -ry * .66 - 4, 3, 0, TAU); g.fill(); } });
+    /* black hair at the temples under the band */
+    for (const sd of [-1, 1]) { if (sd * ht > .35) continue; shape([[sd * rx * .98 + ox * .3, -ry * .5], [sd * rx * 1.02 + ox * .3, -ry * .1], [sd * rx * .86 + ox * .3, -ry * .05], [sd * rx * .8 + ox * .3, -ry * .45]], { fill: '#1a110c', lw: 2.4 }); }
+  },
+};
+
+/* ---------- MIRA (Leo's first and best pilot) ---------- */
+/* Young pilot: brown leather flight jacket with a sheepskin collar and a small gold wing badge, a bright magenta
+   headscarf with cream dots (its knot tails fly behind her), amber aviator goggles pushed up on it, dark curls at the
+   temples, warm brown skin, dark eyes, khaki trousers, dark boots. Subtitle colour #ff7ab8, voice af_bella. */
+const MIRA = {
+  id: 'mira', seed: 6.2, thigh: 100, shin: 94, ankle: 17, torso: 146, sw: 58, hw: 46, hem: 18, belly: 0, chest: 12,
+  neckL: 20, neckW: 31, rx: 84, ry: 90, jaw: .22, upper: 88, fore: 82, armW: 35, legW: 42, handR: 18, footL: 44,
+  c: { skin: '#c68a5e', skinSh: '#a06a42', jacket: '#8a5a32', jacketSh: '#5a361a', jacketLt: '#c08a58', trousers: '#5e6248', trousersSh: '#3e4230', boots: '#3a2414', sclera: '#fffaf2' },
+  cuff: '#efe0c0',
+  eye: { sep: 33, y: 2, rx: 18, ry: 23, iris: 14.5, col: '#4a2a18' }, lashFlick: true, lash: 4.8,
+  brow: { gap: 12, w: 8, col: '#1e120c' },
+  mouth: { w: 34, h: 38, lw: 4.2 }, mouthY: 50, noseY: 26, cheek: .3,
+  nose(x, y, ht) { inkLine([[x + 2 + ht * 4, y - 12], [x + 8 + ht * 8, y + 3], [x - 4, y + 6]], 3.2, rgba(INK, .8), .4); },
+  mouthDetail(x, y, F, V) { if (!V || V.jaw < .1) { g.fillStyle = 'rgba(150,50,60,.35)'; g.beginPath(); g.ellipse(x, y + 5, 11, 4, 0, 0, TAU); g.fill(); } },
+  neckwear(C) {                                               /* sheepskin collar */
+    const { ax, torsoL } = C, y = -torsoL;
+    shape([[-C.back * .95, y + 18], [-C.back * .6, y - 12], [0, y + 10], [C.front * .6, y - 12], [C.front * .95, y + 18], [C.front * .4, y + 40], [0, y + 28], [-C.back * .4, y + 40]].map(ax), { fill: '#efe0c0', lw: 3.6, shade: () => { g.fillStyle = 'rgba(190,160,120,.5)'; for (let i = 0; i < 8; i++) { const p = ax([-C.back * .8 + i * 18, y + 10 + (i % 2) * 8]); g.beginPath(); g.arc(p[0], p[1], 5, 0, TAU); g.fill(); } } });
+  },
+  torsoDetail(C) {
+    const { ax, torsoL, k } = C, zx = lerp(0, C.front * .5, k);
+    inkLine([ax([zx, -torsoL + 36]), ax([zx + 2, MIRA.hem - 2])], 3.4, '#c8a04a', .5);
+    for (const px of [-C.back * .5, C.front * .5]) { if (px > 0 && k > .8) continue; shape([ax([px - 20, -torsoL * .58]), ax([px + 20, -torsoL * .58]), ax([px + 18, -torsoL * .4]), ax([px - 18, -torsoL * .4])], { fill: MIRA.c.jacketSh, lw: 2.8, sharp: true }); }
+    const b = ax([-C.back * .5, -torsoL * .68]); shape([[b[0] - 16, b[1]], [b[0], b[1] - 6], [b[0] + 16, b[1]], [b[0], b[1] + 4]], { fill: '#ffd24a', lw: 2, boil: .3 });
+  },
+  backHair(C, Hh) {                                           /* curls at the nape and the headscarf's knot tails */
+    const { rx, ry, t, wind } = Hh;
+    g.save(); g.translate(Hh.cen[0], Hh.cen[1]); g.rotate(Hh.tilt);
+    shape(ellPts(-rx * .55, ry * .35, rx * .55, ry * .45, 14), { fill: '#2a1a14', lw: 3.4 });
+    for (const [i, len] of [[0, 120], [1, 95]]) {
+      const b = [-rx * .9, -ry * .25 + i * 14], pts = [b]; let a = 1.2 - i * .3;
+      for (let j = 1; j <= 5; j++) { a += (-wind * .25 + .2 * Math.sin(t * 6 - j * .8 + i)) ; const p = pts[j - 1]; pts.push([p[0] - Math.sin(a) * len / 5, p[1] + Math.cos(a) * len / 5]); }
+      shape(ribbon(pts, 30, 14), { fill: i ? '#c42a72' : '#ff4f9a', lw: 3.2 });
+    }
+    g.restore();
+  },
+  frontHair(C, Hh) {
+    const { rx, ry, ht } = Hh, ox = ht * rx * .3;
+    for (const sd of [-1, 1]) { if (sd * ht > .4) continue; for (let i = 0; i < 3; i++) shape(ellPts(sd * rx * (.9 - i * .06) + ox * .3, -ry * .2 + i * 26, 16, 15, 10), { fill: '#2a1a14', lw: 2.6 }); }
+    const pts = []; for (let i = 0; i <= 12; i++) { const a = Math.PI + .12 + i / 12 * (Math.PI - .24); pts.push([Math.cos(a) * rx * 1.1 + ox * .2, Math.sin(a) * ry * 1.12 - 4]); }
+    pts.push([rx * .95 + ox * .4, -ry * .3], [rx * .4 + ox, -ry * .5], [-rx * .4 + ox, -ry * .52], [-rx * .95 + ox * .4, -ry * .3]);
+    shape(pts, { fill: '#ff4f9a', lw: 4, shade: () => { g.fillStyle = 'rgba(255,240,220,.85)'; for (let i = 0; i < 9; i++) { const x = -rx * .8 + (i % 5) * rx * .4 + ox * .5 + (i > 4 ? rx * .2 : 0), y = -ry * (.75 + (i > 4 ? .25 : 0)); g.beginPath(); g.arc(x, y, 6, 0, TAU); g.fill(); } g.fillStyle = 'rgba(160,20,80,.35)'; g.fillRect(-rx * 1.2, -ry * .55, rx * 2.4, ry * .2); } });
+    if (C.P.goggles !== false) {
+      const gy = -ry * .88, sep = 33 * (1 - .25 * Math.abs(ht));
+      inkLine([[-rx * 1.06 + ox * .2, gy + 6], [rx * 1.04 + ox * .4, gy + 6]], 8, '#5a3a24', .5);
+      for (const sd of [-1, 1]) { const cx = ox + sd * sep; shape(ellPts(cx, gy, 22 * (1 - .3 * Math.max(0, sd * ht)), 17, 14), { fill: '#ffc860', lw: 3.2, ink: '#7a5018', shade: () => { g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(cx + 6, gy - 5, 6, 4, -.5, 0, TAU); g.fill(); } }); }
+    }
+  },
+};
+CAST.mira = { name: 'MIRA', col: '#ff7ab8' };

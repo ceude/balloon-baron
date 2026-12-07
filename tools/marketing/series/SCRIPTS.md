@@ -38,7 +38,7 @@ Caption: see `ep1-caption.txt` in the output folder.
 
 ---
 
-## Part 2: "The Grind" (about 43 s)
+## Part 2: "The Grind" (animated, 47 s: `anim/ep2.js`, storyboard in its header; the table below is the original plan)
 
 One-liner: an old man with wings lands on Leo's basket: Hezarfen. He teaches the grind: fill the basket, hire pilots,
 grow the hangar, read the wind; Leo's one balloon becomes ten.
