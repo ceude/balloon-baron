@@ -37,6 +37,21 @@ const PAT = { 'Bilet (\\S+), (\\d+) (?:balon|balloons)': 'Ticket $1, $2 balloons
   'Yerde rüzgâr (\\d+) km/sa': 'Surface wind $1 km/h', '(\\d+) km/sa': '$1 km/h', 'İniş alanı (.+) km': 'Landing field $1 km', 'Gün (\\d+) gecesi': 'Night of day $1',
   'Balon Şöleni · (\\d+) balon': 'Balloon Show · $1 balloons', '(.+) Holding': '$1 Holding', 'Holding kasası (.+)': 'Holding cash $1', '(\\d+)\\. gün': 'Day $1' };
 
+/* the review reel's screens (agency, hotel deals, a rival gone bust): lines the prototype builds itself */
+Object.assign(DICT, {
+  'Küçük ama sadık takipçiler. +0,2★ right away, about 2 tourists a day for 5 takipçi days. Then a wait of 8 days.': 'Small but loyal following. +0.2★ right away, about 2 tourists a day for 5 days. Then a wait of 8 days.',
+  'Burayı bütün dünyaya tanıtır. +0,4★ right away, about 3 tourists a day for 8 takipçi days. Then a wait of 10 days.': 'Shows this place to the whole world. +0.4★ right away, about 3 tourists a day for 8 days. Then a wait of 10 days.',
+  'Milyonlarca takipçi, pahalı. +0,6★ right away, about 4 tourists a day for 12 takipçi days. Then a wait of 12 days.': 'Millions of followers, expensive. +0.6★ right away, about 4 tourists a day for 12 days. Then a wait of 12 days.',
+  'Senin otelin: ücret yok, ~€350/gün oda geliri, ~6 misafir, +0,03★/gün.': 'Your hotel: no fee, ~€350/day room income, ~6 guests, +0.03★/day.',
+  'Senin oteli': 'Your hotel', '3 günlük peşin': '3 days up front',
+  "Rakipten alınan balonlar ikinci el sayılır: satarsan yeni fiyatının %40'ı eder (yeni balonda %60).": 'Balloons bought from a rival count as second-hand: they sell for 40% of the new price (60% for a new balloon).',
+});
+Object.assign(PAT, {
+  '(\\d,\\d)★ ister\\. Anlaşma (€[\\d.]+)/gün: ~(\\d+) misafir, \\+(0,\\d+)★/gün\\. Misafirlerin bilete verebileceği en yüksek fiyat: (€[\\d.]+)\\. Satın alırsan ücret biter, oda geliri gelir\\.': 'Needs $1★. Deal $2/day: ~$3 guests, +$4★/day. Top ticket price for its guests: $5. Buy it and the fee ends; room income starts.',
+  'Şirket kapandı, (\\d+) balonluk filosu satışta: (.+)\\.': 'The company has closed; its fleet of $1 balloons is for sale: $2.',
+  'Orta sepet · (.+)': 'Medium basket · $1',
+});
+
 /* Turkish reels: the prototype's own words, nothing translated */
 const TR = process.env.REEL_LANG === 'tr';
 if (TR) { for (const k in DICT) delete DICT[k]; for (const k in PAT) delete PAT[k]; }
@@ -75,6 +90,14 @@ const SCENES = [
   { id: 'ceremony', save: 'cap', prep: green + "S.chapter = chap().length;", frames: 45, warm: 1200, go: () => { S.chapterNews = chap().length - 1; showChapter(); } },
   { id: 'hqbaron', save: 'world', prep: "S.hold = Object.assign({}, S.hold, { offices: { nyc: 400, ist: 410 }, tvUntil: S.day + 9, rnd: 2, worldBaron: S.day });", frames: 45, warm: 2600, go: () => openHQ() },
   { id: 'mara', save: 'world', prep: "S.barons.bri = S.day; switchRegion('mara'); document.querySelectorAll('.travel').forEach(e => e.remove());", frames: 45, warm: 3600 },
+  /* the review reel: the influencer agency, the hotel deals in the market, a rival gone bust with its fleet for sale */
+  { id: 'agency', save: 'cap', prep: green + "S.cash = 900000; S.influCd = 0; S.influUntil = 0;", frames: 45, warm: 900, go: () => showAgency() },
+  { id: 'hotels', save: 'cap', prep: green, frames: 45, warm: 900,
+    go: () => { openPage('market'); const t = [...document.querySelectorAll('#tabBody h2')].find(x => /Otel|Hotel/.test(x.textContent)); if (t) t.scrollIntoView(); } },
+  { id: 'bust', save: 'cap', frames: 45, warm: 900,
+    prep: green + "const r = S.rivals.find(x => x.alive) || S.rivals[0]; r.alive = false; r.deadDay = S.day; r.offer = null; r.forSale = { sizes: r.balloons.length ? r.balloons.slice() : ['M','M','L','S','M','L'], price: 412000 }; r.saleSeen = false; r.saleNo = false;",
+    go: () => checkDeals() },
+  { id: 'rivals', save: 'cap', prep: green, frames: 45, warm: 900, go: () => { openPage('market'); const t = [...document.querySelectorAll('#tabBody h2')][1]; if (t) t.scrollIntoView(); } },
   { id: 'collect', save: 'cap', prep: green + fleet(60), frames: 90, warm: 200, go: () => $('go').click() },
   { id: 'auto', save: 'cap', prep: green + fleet(164) + ' nightOn = false;', frames: 150, warm: 1600,
     go: () => { nextPopup = () => {}; showPoach = () => {}; autoStart(); } },

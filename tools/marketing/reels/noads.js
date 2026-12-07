@@ -44,12 +44,16 @@ function touch(f, a, x, y, n = 7) {
 function blink(f, at, a = .9) { flash(f, at, a, 2, '255,255,255'); }
 
 /* ---------- captions (a caption app's three styles) ---------- */
+/* the caption font; the Japanese reel puts Noto Sans CJK JP first (reviews.js) */
+let CAPFONT = 'Inter';
+/* the end card's words, per language (reviews.js sets them; these are the English defaults) */
+let END_TXT = { name: 'Balloon Baron', sub: 'Cappadocia', promise: 'No ads. No energy timers.', search: 'Balloon Baron', store: 'on the App Store' };
 /* style 'pill': black text on white, each line on its own rounded box; 'dark': white on translucent black;
    'meme': white with a thick black outline. o.size, o.maxW, o.pop (scale in over 3 frames), o.hl (a word in red) */
 function cap(f, a, b, text, y, o = {}) {
   if (f < a || (b != null && f >= b)) return;
   const style = o.style || 'pill', size = o.size || 62, maxW = o.maxW || 800, cx = o.x || 540;
-  ctx.save(); ctx.font = `${o.w || 800} ${size}px Inter`; ctx.letterSpacing = `${-size * .015}px`; ctx.textBaseline = 'alphabetic';
+  ctx.save(); ctx.font = `${o.w || 800} ${size}px ${CAPFONT}`; ctx.letterSpacing = `${CAPFONT === 'Inter' ? -size * .015 : 0}px`; ctx.textBaseline = 'alphabetic';
   const lines = [];
   for (const para of text.split('\n')) {
     let cur = '';
@@ -227,11 +231,11 @@ async function endNative(f, f0, o = {}) {
   if (f >= tf) {
     const k = eOut(prog(f, tf, tf + 6));
     ctx.save(); ctx.globalAlpha = k; ctx.translate(0, (1 - k) * 30); ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 20;
-    ctx.font = '900 86px Inter'; ctx.letterSpacing = '-2px'; ctx.fillText('Balloon Baron', 540, 1065);
-    ctx.font = '700 54px Inter'; ctx.letterSpacing = '0px'; ctx.fillStyle = '#ffd9a0'; ctx.fillText('Cappadocia', 540, 1135);
+    ctx.font = `900 86px ${CAPFONT}`; ctx.letterSpacing = CAPFONT === 'Inter' ? '-2px' : '0px'; ctx.fillText(END_TXT.name, 540, 1065, 900);
+    ctx.font = `700 54px ${CAPFONT}`; ctx.letterSpacing = '0px'; ctx.fillStyle = '#ffd9a0'; ctx.fillText(END_TXT.sub, 540, 1135, 900);
     ctx.restore();
   }
-  cap(f, f0 + B(2), null, 'No ads. No energy timers.', 1190, { style: 'dark', size: 54 });
+  cap(f, f0 + B(2), null, END_TXT.promise, 1190, { style: 'dark', size: [...END_TXT.promise].length > 26 ? 46 : 54, maxW: 900 });
   /* the search pill, pulsing on the beat */
   const pf = f0 + B(3);
   if (f >= pf) {
@@ -240,12 +244,12 @@ async function endNative(f, f0, o = {}) {
     ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 30; ctx.fillStyle = '#fff'; rrect(540 - w / 2, y, w, h, h / 2); ctx.fill(); ctx.shadowColor = 'transparent';
     /* a magnifier */
     ctx.strokeStyle = '#111'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(540 - w / 2 + 70, y + 50, 20, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(540 - w / 2 + 85, y + 65); ctx.lineTo(540 - w / 2 + 100, y + 80); ctx.stroke();
-    const full = 'Balloon Baron', n = Math.min(full.length, Math.max(0, Math.floor((f - pf - 2) * 1.2)));
-    ctx.font = '700 52px Inter'; ctx.fillStyle = '#111'; ctx.textAlign = 'left'; ctx.fillText(full.slice(0, n), 540 - w / 2 + 130, y + 72);
-    if (n < full.length || Math.floor(f / 8) % 2) { const cw = ctx.measureText(full.slice(0, n)).width; ctx.fillStyle = '#ff6a3d'; ctx.fillRect(540 - w / 2 + 134 + cw, y + 28, 5, 56); }
+    const full = [...END_TXT.search], n = Math.min(full.length, Math.max(0, Math.floor((f - pf - 2) * 1.2 * (full.length < 9 ? .6 : 1))));
+    ctx.font = `700 52px ${CAPFONT}`; ctx.fillStyle = '#111'; ctx.textAlign = 'left'; ctx.fillText(full.slice(0, n).join(''), 540 - w / 2 + 130, y + 72);
+    if (n < full.length || Math.floor(f / 8) % 2) { const cw = ctx.measureText(full.slice(0, n).join('')).width; ctx.fillStyle = '#ff6a3d'; ctx.fillRect(540 - w / 2 + 134 + cw, y + 28, 5, 56); }
     ctx.restore();
   }
-  cap(f, f0 + B(4), null, 'on the App Store', 1450, { style: 'meme', size: 56 });
+  cap(f, f0 + B(4), null, END_TXT.store, 1450, { style: 'meme', size: 56 });
 }
 
 /* ======================= 1. POV: you just wanted to play one level ======================= */

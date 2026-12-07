@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Balloon Baron reviews reel</title>
+<style>
+@font-face { font-family: BC; src: url(../../../BalloonBaron/Fonts/BarlowCondensed-ExtraBold.ttf); font-weight: 800; }
+@font-face { font-family: BC; src: url(../../../BalloonBaron/Fonts/BarlowCondensed-Bold.ttf); font-weight: 700; }
+@font-face { font-family: B; src: url(../../../BalloonBaron/Fonts/Barlow-Bold.ttf); font-weight: 700; }
+@font-face { font-family: B; src: url(../../../BalloonBaron/Fonts/Barlow-ExtraBold.ttf); font-weight: 800; }
+@font-face { font-family: B; src: url(../../../BalloonBaron/Fonts/Barlow-Regular.ttf); font-weight: 400; }
+@font-face { font-family: B; src: url(../../../BalloonBaron/Fonts/Barlow-Medium.ttf); font-weight: 500; }
+html, body { margin: 0; background: #000; overflow: hidden; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="../../appstore/art.js"></script>
+<script src="../../appstore/v2/art2.js"></script>
+<script src="tr.js"></script>
+<script src="lib.js"></script>
+<script src="town.js"></script>
+<script src="reels.js"></script>
+<script src="noads.js"></script>
+<script src="reviews.js"></script>
+<script>
+/* The reviews reel (reviews.js, REELS[5]; REEL_LANG en, tr or ja) on top of the no-ads reels' helpers (noads.js); captions are set in Inter, the system font, like a phone's caption tool.
+   render.js drives this page (PAGE=reviews.html, reel 5): init(reel, clipDir, clipCounts, worldPath) once, then frame(f) for every frame. */
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+ctx = cv.getContext('2d');
+let REEL;
+async function init(n, dir, counts, world, lang) {
+  LANG = lang || 'en'; CLIPDIR = dir; CLIPS = counts; WORLD_D = world; REEL = REELS[n];
+  await Promise.all(['800 40px BC', '700 40px BC', '700 40px B', '800 40px B', '800 40px Inter', '900 40px Inter', '700 40px Inter', '400 40px B', '500 40px B', '400 40px "Noto Sans CJK JP"', '700 40px "Noto Sans CJK JP"'].map(f => document.fonts.load(f)));
+  ICON = await loadImg('../../../BalloonBaron/Assets.xcassets/AppIcon.appiconset/AppIcon.png');
+  buildDawn();
+  return REEL.frames;
+}
+async function frame(f, q = .94) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  await REEL.draw(f);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  grainOverlay(f, REEL.grain ?? .035);
+  return q === 'png' ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', q);
+}
+</script>
+</body>
+</html>
