@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Balloon Baron loop reel</title>
+<style>
+@font-face { font-family: BC; src: url(/BalloonBaron/Fonts/BarlowCondensed-ExtraBold.ttf); font-weight: 800; }
+@font-face { font-family: ID; src: local('Inter Display Black'), local('InterDisplay-Black'); font-weight: 900; }
+@font-face { font-family: ID; src: local('Inter Display Bold'), local('InterDisplay-Bold'); font-weight: 700; }
+@font-face { font-family: ID; src: local('Inter Display SemiBold'), local('InterDisplay-SemiBold'); font-weight: 600; }
+html, body { margin: 0; background: #000; overflow: hidden; }
+canvas { display: block; }
+</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+</head>
+<body>
+<!-- render.js serves the repository at / and the three package at /three/, then calls init(hook, counts) and frame(f). -->
+<script src="/tools/appstore/art.js"></script>
+<script src="/tools/appstore/v2/art2.js"></script>
+<script src="/tools/marketing/reels/tr.js"></script>
+<script src="/tools/marketing/reels/lib.js"></script>
+<script type="module" src="loop.js"></script>
+</body>
+</html>
