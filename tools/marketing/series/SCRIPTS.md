@@ -12,7 +12,7 @@ Leo takes it over; Chloe comes back; Leo answers kindly and goes to work.
 
 ---
 
-## Part 1: "She left me for 120 balloons." (43.5 s, built: `ep1.js`)
+## Part 1: "She left me for 120 balloons." (v2 animated, 47 s: `anim/ep1.js`, storyboard in its header; the table below is the v1 cut-out plan)
 
 One-liner: Chloe climbs into Victor Smugg's purple balloon while Leo stands by his one patched basket; that morning
 he had told her one balloon is how every empire starts.

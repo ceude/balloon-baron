@@ -5,7 +5,8 @@ An English Instagram Reels mini-series for **Balloon Baron: Cappadocia**. Six ep
 World Baron, against the owner of a 120-balloon fleet. Every episode is a small story on top of **real English
 gameplay footage**: the cast are cut-outs standing in front of the actual game.
 
-Scripts: `SCRIPTS.md`. Code: `series.html` + `series.js` (cast, props, text) + `ep<n>.js` (timeline),
+Scripts: `SCRIPTS.md`. **From Part 1 v2 on, episodes are full character animation: see "Animated episodes" below (`anim/`).**
+The first cut-out version (rejected as a slideshow, kept only for reference): `series.html` + `series.js` (cast, props, text) + `ep<n>.js` (timeline),
 `tts.py` (voices), `render.js` (frames to silent MP4), `mix.py` (voices + effects to the final MP4). The gameplay
 clips come from `../reels/capture.js`; the effects from `../reels/sfx.js`.
 
@@ -105,3 +106,74 @@ venv/bin/python tools/marketing/series/mix.py 1 <scratch>/voice1 <scratch>/sfx/e
 COVER=30 NODE_PATH=$(npm root -g) node tools/marketing/series/render.js $RAW <scratch>/voice1 <out> 1
 ```
 Retime: `tts.py` prints each line's start and end frame; move `at` in `ep<n>.js` until no line overlaps the next.
+
+## Animated episodes (`anim/`, from Part 1 v2)
+
+The cut-out version read as an "AI slideshow" (static busts, lip flaps, no gestures). Every part is now a short
+animated film: full-body characters that walk, climb, gesture, turn their heads and act, in a painted Cappadocia, with
+a moving camera. No gameplay footage is needed (it may be cut in where a mechanic must be shown).
+
+| file | what it is |
+|---|---|
+| `anim/engine.js` | Canvas 2D engine: timing and motion helpers ported from ClaudeAnimationBase (MIT: `seg`, `kf`, eases, `spring`, `ring`, `onTwos`, boil seeds), boiling ink shapes (`shape`, `inkLine`, `ribbon`), additive `glow`, camera with parallax (`setCam(cam, p)`), `brushWipe`, `iris`, `flash`, `grade`, depth-of-field `layer(key, fn, 'blur(6px)')`, paper grain |
+| `anim/rig.js` | the person rig, emotions (`EMO`, `act`), blinks, phoneme lip sync (`visemeAt`), `walk`, `toLocal`, `ik2` |
+| `anim/cast.js` | LEO, CHLOE, VICTOR rig definitions (proportions, colours, hair, face extras, back views), scarves, baskets, balloons, burner, `CAST` subtitle colours |
+| `anim/world.js` | skies (`SKIES`: dawn, golden, cool, night; `skyMix`), fairy chimneys, ridges, the background fleet, the field, motes, shadows |
+| `anim/ui.js` | title chip, subtitles, labels, end tag (safe zone: nothing to read above y 250, below 1520, right of 930) |
+| `anim/sheet.js` | the model sheet (`render.js --model`): views, 12 expressions, mouth shapes. Check it after any design change |
+| `anim/ep1.js` | Part 1's timeline: storyboard, lines (frames), shots, sound cues. Data only (tts.py, sfx.py, mix.py read it) |
+| `anim/ep1-shots.js` | Part 1's shots: one function per shot, the set layout, Victor's balloon through the story (`vic(t)`) |
+| `anim/film.html`, `anim/render.js` | the page and the headless renderer (frames in parallel, sheets, strips, stills, cover) |
+| `anim/sfx.py` | the effects bed: earshot takes (asked for in words) + a synthesised balloon burner, placed by the cue list |
+
+**The rig.** `person(D, P)` draws character `D` in pose `P` at time `P.t`. Local space: origin on the ground between
+the feet, +x the way the character faces (`flip` mirrors), about 575 units tall at `s: 1` (Victor ~590, Chloe ~540).
+Limbs are one outline each (no puppet seams) solved with two-bone IK: arms take `{to: [x, y]}` targets in local space
+(`toLocal(P, worldX, worldY)` turns a rim or a hand into a target) or `{a, b}` angles; legs take ankle targets
+(`footN`/`footF`, ground y = 0). `turn` 0..1 is the body view (front to profile), `headTurn` -1..1 the head (features
+slide, the far eye narrows, the ear moves), `back: 1` the back of the head for over-the-shoulder shots. `legs: false`
+puts a character in a basket; draw `part: 'body'`, then the basket front, then `part: 'arm'` for hands over the rim.
+Breathing, blinks (own rhythm per character plus one on every emotion change), scarf and hair follow-through (wind,
+body speed `vx`) are automatic.
+
+**Acting.** `act(t, [[t0, 'emotion', {lookX, lookY, blush, tear, take}], ...])` changes moods like the kit's
+`emotions()`: a squint before the change, the new face under it, a head take that springs back, brows overshoot. The
+eyes lead (look keys move just before the face). Emotions: neutral, warm, happy, proud, dreamy, hopeful, impressed,
+worried, shock, hurt, sad, sorry, torn, determined, fierce, smug, laugh, charming. Keep Chloe's sad faces open-eyed
+(heavy lids read as contempt). Poses are keyframed with `poseKF(t, [[t, {armN, armF, handN, tilt, lean, ...}]])`;
+gestures land on stressed words (`beat(t, [word times])`; word times come from voice.json).
+
+**Lip sync.** `tts.py` exposes Kokoro's own per-phoneme durations (it writes `kokoro-dur.onnx`, the same graph with
+the duration tensor as a second output), so voice.json holds every phoneme's exact start and end. `visemeAt(who, t)`
+maps them to 16 mouth shapes (M, F, TH, T, S, SH, K, R, W, U, O, A, AH, E, I, rest), blends into the next one
+(coarticulation), scales the jaw by the loudness and holds each drawing for two frames.
+
+**Look.** Warm cartoon, flat colour with soft shade planes, warm-dark boiling ink line (12 drawings a second), sunrise
+rim light from the right, paper grain, vignette. Camera language (after lemo-opuscar's DIRECTOR.md and TECHNIQUE.md):
+every shot moves (push, pull, tilt, crane, shake on impacts), over-the-shoulder for dialogue, close-ups for reactions,
+inserts for hands, depth of field by blurring background and foreground layers, a colour arc per episode (Part 1:
+golden dream, purple shadow, cool departure, night to dawn). Faces stay above y 1300 so subtitles never cover them.
+
+**Fixed designs (add to the cast table).** Leo: dark grey jeans `#3b3f52`, brown boots `#6a3e22`, brown eyes
+`#7a4420`, chestnut hair `#7a3f1c` with three tufts. Chloe: plum-brown trousers `#5a3a44`, dark boots, green eyes
+`#3e8a4a`, auburn hair `#a8432a`, gold drop earrings, loose strand at her temple. Victor: purple trousers `#3a1a5a`,
+black boots, grey-blue eyes, gold cuffs, lapels piped gold, crown pin, gold cravat, goggles `#7fcfe0` in brass on the
+forehead, one gold tooth. Hezarfen still needs a rig (start from VICTOR's proportions, robe as a long hem, wings as
+ribbons behind the torso, kavuk in `frontHair`).
+
+**Reusing it for Parts 2–6.** Copy `anim/ep1.js` and `anim/ep1-shots.js` to `ep<n>.js` / `ep<n>-shots.js`; keep the set
+constants (GY, HOR, LBX) so places stay put; write the storyboard into the timeline's header first (reads in order,
+times), then lines, then shots. Build and look at every shot:
+```
+S=<scratch>; A=tools/marketing/series/anim
+python3 -m venv venv && venv/bin/pip install kokoro-onnx soundfile numpy onnx   # models: kokoro-v1.0.onnx, voices-v1.0.bin
+venv/bin/python tools/marketing/series/tts.py $A/ep<n>.js <models> $S/voice          # voices + phoneme times; retime `at`
+NODE_PATH=$(npm root -g) node $A/render.js $S/voice $S/chk --ep=<n> --model          # model sheet
+NODE_PATH=$(npm root -g) node $A/render.js $S/voice $S/chk --ep=<n> --sheet=1,5.5,9 # contact sheet (seconds)
+NODE_PATH=$(npm root -g) node $A/render.js $S/voice $S/chk --ep=<n> --strip=31.9:33.3 --step=4   # a motion, frame by frame
+NODE_PATH=$(npm root -g) node $A/render.js $S/voice $S/out --ep=<n>                  # all frames → ep<n>-silent.mp4 (~35 ms/frame, 4 workers)
+pip install "earshot @ git+https://github.com/Leonxlnx/earshot"
+python3 $A/sfx.py $A/ep<n>.js $S/takes $S/sfx.wav                                    # effects bed (earshot takes cached in takes/)
+venv/bin/python tools/marketing/series/mix.py $A/ep<n>.js $S/voice $S/sfx.wav $S/out/ep<n>-silent.mp4 $S/out/ep<n>.mp4
+NODE_PATH=$(npm root -g) node $A/render.js $S/voice $S/out --ep=<n> --cover=1.6
+```

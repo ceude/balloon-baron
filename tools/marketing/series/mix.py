@@ -1,7 +1,7 @@
 """The sound of an episode of "From One Basket": the voices (tts.py) on top, the synthesised effects (the reels' sfx.js,
 TIMELINE=ep<n>.js) underneath and ducked under every line, about -14 LUFS integrated with true peaks under -1 dBTP and
 room left for the music the developer adds in Instagram. Muxed into the silent render (the video stream is copied).
-  python3 tools/marketing/series/mix.py <ep> <voice dir> <sfx wav> <silent mp4> <out mp4>
+  python3 tools/marketing/series/mix.py <ep number | timeline .js> <voice dir> <sfx wav> <silent mp4> <out mp4>
 Writes <out>.wav next to the MP4 too, and prints the loudness of the result."""
 import json, os, subprocess, sys
 import numpy as np, soundfile as sf
@@ -20,8 +20,9 @@ CHAIN = {
 COMP = 'acompressor=threshold=-22dB:ratio=3:attack=4:release=90:makeup=2'
 
 def lines(ep):
+    path = os.path.abspath(ep if ep.endswith('.js') else f'{HERE}/ep{ep}.js')
     js = "const vm=require('vm'),fs=require('fs');const c={Math};vm.createContext(c);" \
-         f"vm.runInContext(fs.readFileSync('{HERE}/ep{ep}.js','utf8')+';this.__E={{lines:EP.lines,frames:EP.frames}};',c);process.stdout.write(JSON.stringify(c.__E))"
+         f"vm.runInContext(fs.readFileSync('{path}','utf8')+';this.__E={{lines:EP.lines,frames:EP.frames}};',c);process.stdout.write(JSON.stringify(c.__E))"
     return json.loads(subprocess.check_output(['node', '-e', js]))
 
 def loud(path):
