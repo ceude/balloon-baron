@@ -25,7 +25,8 @@ function zk(f, keys) {
 }
 /* gameplay filling the screen, handheld, with optional punch-ins */
 async function shot(id, f, f0, o = {}) {
-  const img = await clip(id, (f - f0) / FPS, o.speed || 1, o.start || 0);
+  /* o.t: the clip time in seconds, for speed ramps (else (f - f0) at o.speed) */
+  const img = o.t != null ? await clip(id, o.t, 1, o.start || 0) : await clip(id, (f - f0) / FPS, o.speed || 1, o.start || 0);
   const [hx, hy, hr] = hand(f + (o.seed || 0) * 97, o.hand ?? 1), z = o.zoom ? zk(f, o.zoom) : { z: o.z || 1.05, fx: o.fx ?? .5, fy: o.fy ?? .5 };
   ctx.save(); ctx.translate(W / 2 + hx, H / 2 + hy); ctx.rotate(hr); ctx.translate(-W / 2, -H / 2);
   if (o.filter) ctx.filter = o.filter;
