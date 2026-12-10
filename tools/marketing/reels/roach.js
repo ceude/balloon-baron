@@ -1,7 +1,6 @@
 /* The cockroach TikTok (REELS[10]): a ranting cockroach boss (an AI clip) is the main picture; real gameplay cuts in on
    his words with him in a picture-in-picture; "BANKRUPT!" goes black and white in 3.5x slow motion over the game's
-   bankruptcy report; "Son of a—" gets a censor bar; it ends on the game's fresh morning with only a small name in a
-   corner. Cold open: his "What the hell kind of game IS this?!" first, then a rewind into the story.
+   bankruptcy report; "Son of a—" gets a censor bar; it ends on the game's fresh morning and a big end card. Cold open: his "What the hell kind of game IS this?!" first, then a rewind into the story.
    The edit list and his words are in roach-edl.js; roach_audio.py builds his voice track from the same list.
      PAGE=roach.html node render.js <raw> <out> 10    (roach.html#nocaps: no captions)
      REELS_JS=noads.js,roach-edl.js,roach.js node sfx.js …;  python3 roach_audio.py … (voice + effects, -14 LUFS) */
@@ -100,7 +99,21 @@ function rewindFx(t, s) {
   ctx.save(); ctx.font = '900 110px Inter'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 14; ctx.lineJoin = 'round'; ctx.textAlign = 'center';
   ctx.strokeText('◀◀', 540, 1000); ctx.fillText('◀◀', 540, 1000); ctx.restore();
 }
-/* the small name in the corner at the end: the icon and "Balloon Baron" */
+/* the end card over the dimmed, blurred morning: a big icon, the name, "Now on the App Store" (text only), "No ads." */
+function endCardBig(t, a) {
+  if (t < a) return;
+  const k = eBack(prog(t, a, a + .32), 1.9), d = t - a;
+  ctx.save(); ctx.translate(540, 720); ctx.scale(k, k); ctx.rotate((1 - Math.min(1, k)) * .12);
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 20; ctx.fillStyle = '#000'; rrect(-190, -190, 380, 380, 86); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.save(); rrect(-190, -190, 380, 380, 86); ctx.clip(); ctx.drawImage(ICON, -190, -190, 380, 380); ctx.restore();
+  ctx.restore();
+  const line = (txt, y, font, col, at) => { if (d < at) return; const q = eOut(prog(d, at, at + .25)); ctx.save(); ctx.globalAlpha = q; ctx.translate(0, (1 - q) * 30); ctx.font = font; ctx.textAlign = 'center'; ctx.fillStyle = col; ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 24; ctx.fillText(txt, 540, y, 780); ctx.restore(); };
+  line('Balloon Baron', 1050, '900 116px Inter', '#ffffff', .18);
+  line('Cappadocia', 1132, '700 62px Inter', '#ffd9a0', .26);
+  line('Now on the App Store', 1250, '800 60px Inter', '#ffffff', .45);
+  line('No ads.', 1330, '700 44px Inter', 'rgba(255,255,255,.85)', .6);
+}
+/* the small name in the corner at the end: the icon and "Balloon Baron" (no longer used: the big card replaced it) */
 function cornerName(t, a) {
   if (t < a) return;
   const k = eOut(prog(t, a, a + .3));
@@ -123,9 +136,10 @@ REELS[10] = {
     ctx.save(); ctx.translate(sh[0], sh[1]);
     if (s.id === 'morning') {
       /* he taps the phone: the game, a fresh morning */
-      await shot('early', f, RT(s.out), { speed: .8, zoom: [[RT(s.out), 1.25, .5, .5], [RT(s.out) + 20, 1.12, .5, .5]] });
+      const ca = s.out + .45; /* the card comes in after a beat of the plain morning */
+      await shot('early', f, RT(s.out), { speed: .8, zoom: [[RT(s.out), 1.25, .5, .5], [RT(s.out) + 20, 1.12, .5, .5]], filter: t >= ca ? `blur(${Math.min(14, (t - ca) * 70)}px) brightness(${1 - Math.min(.45, (t - ca) * 2.2)})` : undefined });
       blink(f, RT(s.out), .6);
-      cornerName(t, ROACH_EDL.total - 1.5);
+      endCardBig(t, ca);
     } else if (s.id === 'slowmo') {
       /* BANKRUPT: black and white, 3.5x slow, then the game's bankruptcy report, slowly */
       const d = t - s.out, bw = 'grayscale(1) contrast(1.25) brightness(.9)';
@@ -173,6 +187,7 @@ REELS[10] = {
     [o('story', 'stole'), 'notif', { g: .5 }],
     [RT(sm.out), 'boom', { g: 1 }], [RT(sm.out), 'sting', { len: RT(3.3) }],                   /* BAAANKRUUUPT */
     [o('outburst', 'is'), 'boom', { g: .6 }],
-    [RT(mo.out) - 4, 'tap', { g: .8 }], [RT(mo.out), 'uiclick', { g: .7 }], [RT(mo.out) + 6, 'shimmer', { g: .35, low: 1 }],
+    [RT(mo.out) - 4, 'tap', { g: .8 }], [RT(mo.out), 'uiclick', { g: .7 }],
+    [RT(mo.out + .45), 'boom', { g: .9 }], [RT(mo.out + .45), 'pop'], [RT(mo.out + .45) + 3, 'shimmer', { g: .5 }], [RT(mo.out + .9), 'uicoin', { g: .6 }], /* the end card */
   ];
 }
