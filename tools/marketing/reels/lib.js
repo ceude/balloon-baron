@@ -36,6 +36,8 @@ function layer(w, h, fn) {
 
 /* ---------- game footage ---------- */
 let CLIPS = {}, CLIPDIR = '';
+/* clips stored as PNG (with alpha, e.g. a keyed presenter) instead of JPEG */
+const CLIP_EXT = {};
 const IMGC = new Map();
 function loadImg(src) {
   if (IMGC.has(src)) return IMGC.get(src);
@@ -48,7 +50,7 @@ function loadImg(src) {
 function clip(id, t, speed = 1, start = 0) {
   const n = CLIPS[id]; if (!n) throw new Error('no clip ' + id);
   const i = clamp(Math.floor(start + t * FPS * speed), 0, n - 1);
-  return loadImg(`${CLIPDIR}/${id}/${String(i).padStart(4, '0')}.jpg`);
+  return loadImg(`${CLIPDIR}/${id}/${String(i).padStart(4, '0')}.${CLIP_EXT[id] || 'jpg'}`);
 }
 /* footage filling the screen; zoom about (fx, fy) of the picture */
 function cover(img, zoom = 1, fx = .5, fy = .5, dx = 0, dy = 0) {

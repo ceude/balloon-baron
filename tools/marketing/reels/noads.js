@@ -220,6 +220,7 @@ function smuggPopup(f, f0, text, o = {}) {
 /* the dawn valley behind (the one piece of drawn art), the icon, the name, the promise, and where to find it */
 async function endNative(f, f0, o = {}) {
   backdrop(f, { dim: .4, z: 1.1 });
+  ctx.save(); ctx.translate(0, o.dy || 0); /* o.dy: the whole card lower, under a caption */
   if (o.head) cap(f, f0, null, o.head, 330, { style: 'meme', size: 84, maxW: 820 });
   const ik = eBack(prog(f, f0 + 3, f0 + 12), 1.8), is = 300, iy = 790;
   if (ik > 0 && ICON) {
@@ -251,6 +252,7 @@ async function endNative(f, f0, o = {}) {
     ctx.restore();
   }
   cap(f, f0 + B(4), null, END_TXT.store, 1450, { style: 'meme', size: 56 });
+  ctx.restore();
 }
 
 /* ======================= 1. POV: you just wanted to play one level ======================= */

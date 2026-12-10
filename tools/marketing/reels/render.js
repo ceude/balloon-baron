@@ -13,7 +13,7 @@ const raw = path.resolve(process.argv[2]), out = path.resolve(process.argv[3]), 
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
 fs.mkdirSync(out, { recursive: true });
 const clipsDir = path.join(raw, 'clips');
-const counts = Object.fromEntries(fs.readdirSync(clipsDir).map(d => [d, fs.readdirSync(path.join(clipsDir, d)).filter(f => f.endsWith('.jpg')).length]));
+const counts = Object.fromEntries(fs.readdirSync(clipsDir).map(d => [d, fs.readdirSync(path.join(clipsDir, d)).filter(f => /\.(jpg|png)$/.test(f)).length]));
 const proto = fs.readFileSync(path.join(ROOT, 'prototype/balloon-baron.html'), 'utf8');
 const world = proto.match(/const WORLD_SVG = `<svg[^>]*><path d="([^"]+)"/)[1];
 /* REEL_LANG=tr: the Turkish reels (tr.js), from clips captured with REEL_LANG=tr */
