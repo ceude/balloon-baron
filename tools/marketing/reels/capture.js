@@ -46,7 +46,11 @@ Object.assign(DICT, {
   'Senin oteli': 'Your hotel', '3 günlük peşin': '3 days up front',
   "Rakipten alınan balonlar ikinci el sayılır: satarsan yeni fiyatının %40'ı eder (yeni balonda %60).": 'Balloons bought from a rival count as second-hand: they sell for 40% of the new price (60% for a new balloon).',
 });
+Object.assign(DICT, { 'Pilotların ofisinin önünde pankartlarla bekliyor. Maaşlarına %15 zam istiyorlar. Şu an günde toplam €1.958 ödüyorsun.': 'Your pilots are waiting outside your office with placards. They want a 15% raise. Right now you pay €1.958 a day in total.', 'Bilet geliri': 'Ticket revenue', 'Ticket geliri': 'Ticket revenue', 'Bankanın sattığı balon': 'Balloon sold by the bank', 'Bankanın sattığı balloons': 'Balloon sold by the bank' });
 Object.assign(PAT, {
+  '(€[\\d.]+), (\\d+) gün': '$1, $2 days', 'Günlük (€[\\d.]+), toplam (€[\\d.]+) geri ödersin\\. En az (\\d+) balon gerekir\\.': '$1 a day, you repay $2 in total. Needs at least $3 balloons.',
+  '(\\S+ bayrak|\\S+ flag), (\\d+)/(\\d+) koltuk doldu': '$1, $2/$3 seats filled', 'Düzgün iniş \\+(.+)': 'Smooth landing +$1',
+  'Banka borcun için (.+) balonuna el koydu ve sattı: (.+)\\.': 'The bank seized your balloon $1 for your debt and sold it: $2.',
   '(\\d,\\d)★ ister\\. Anlaşma (€[\\d.]+)/gün: ~(\\d+) misafir, \\+(0,\\d+)★/gün\\. Misafirlerin bilete verebileceği en yüksek fiyat: (€[\\d.]+)\\. Satın alırsan ücret biter, oda geliri gelir\\.': 'Needs $1★. Deal $2/day: ~$3 guests, +$4★/day. Top ticket price for its guests: $5. Buy it and the fee ends; room income starts.',
   'Şirket kapandı, (\\d+) balonluk filosu satışta: (.+)\\.': 'The company has closed; its fleet of $1 balloons is for sale: $2.',
   'Orta sepet · (.+)': 'Medium basket · $1',
@@ -119,6 +123,12 @@ const SCENES = [
     prep: green + "const r = S.rivals.find(x => x.alive) || S.rivals[0]; r.alive = false; r.deadDay = S.day; r.offer = null; r.forSale = { sizes: r.balloons.length ? r.balloons.slice() : ['M','M','L','S','M','L'], price: 412000 }; r.saleSeen = false; r.saleNo = false;",
     go: () => checkDeals() },
   { id: 'rivals', save: 'cap', prep: green, frames: 45, warm: 900, go: () => { openPage('market'); const t = [...document.querySelectorAll('#tabBody h2')][1]; if (t) t.scrollIntoView(); } },
+  /* the cockroach TikTok: the bank page, the pilots' strike (protest in town, then the card), a company going bust */
+  { id: 'bank', save: 'early', prep: green, frames: 40, warm: 900, go: () => openPage('bank') },
+  { id: 'strike', save: 'cap', prep: green, frames: 75, warm: 100,
+    go: () => { const E = EVENTS.strike; openTown(E.at); townFocus([E.at[0], E.at[1] + 1.2], 1.15); TOWN.noLabels = true; TOWN.extra = strikers; $('tClose').classList.add('gone'); setTimeout(() => eventCard('strike'), 1400); } },
+  { id: 'bankrupt', save: 'early', prep: green + "S.cash = -90000; S.debtDays = 9;", frames: 45, warm: 900,
+    go: () => { startFlight = () => finishDay({ q: 'good', dist: 60, mis: null, mok: false }); launch(false); } },
   { id: 'collect', save: 'cap', prep: green + fleet(60), frames: 90, warm: 200, go: () => $('go').click() },
   { id: 'auto', save: 'cap', prep: green + fleet(164) + ' nightOn = false;', frames: 150, warm: 1600,
     go: () => { nextPopup = () => {}; showPoach = () => {}; autoStart(); } },
