@@ -226,6 +226,24 @@ const S = {
     }
     return b;
   },
+  /* a pencil drawing on paper: dry scratchy noise in short strokes, o.len frames */
+  pencil(o) {
+    const len = (o.len || 30) / FPS, bp = biquad('bp', 3200, 1.4), hp = biquad('hp', 1500, .7);
+    let stroke = 0, on = 0;
+    return mono(len, t => { if (--stroke <= 0) { stroke = Math.floor(SR * (.06 + rnd() * .14)); on = rnd() < .8 ? .6 + rnd() * .4 : 0; } const grit = rnd() < .03 ? 2 : 1; return bp(hp(noise())) * on * grit * .5 * Math.min(1, t / .02) * Math.min(1, (len - t) / .05); }, (rnd() - .5) * .4);
+  },
+  /* a quiet, curious ambient bed: a soft major-seventh pad that drifts between two chords, o.len frames */
+  amb(o) {
+    const len = (o.len || 300) / FPS, b = buf(len), hz = m => 440 * Math.pow(2, (m - 69) / 12), lp = biquad('lp', 900, .6), lp2 = biquad('lp', 900, .6), ph = new Float64Array(8);
+    const chords = [[50, 57, 62, 66], [47, 54, 59, 64]];
+    for (let i = 0; i < b.n; i++) {
+      const t = i / SR, c = chords[Math.floor(t / 4) % 2], x = (t % 4) / 4, fade = Math.min(1, t / 1.5) * Math.min(1, (len - t) / 1.5);
+      let vl = 0, vr = 0; c.forEach((m, j) => { ph[j] += hz(m) * (1 + .002 * Math.sin(t * .7 + j)) / SR; ph[j + 4] += hz(m) * 1.003 / SR; vl += Math.sin(2 * Math.PI * ph[j]); vr += Math.sin(2 * Math.PI * ph[j + 4]); });
+      const sw = .75 + .25 * Math.sin(Math.PI * x);
+      b.L[i] = lp(vl) * .05 * fade * sw; b.R[i] = lp2(vr) * .05 * fade * sw;
+    }
+    return b;
+  },
   /* Victor's laugh: formant-synthesised "ha"s. A glottal source (harmonics with a 1/k roll-off, falling pitch, jitter)
      and a breathy "h" through three resonators tuned to an open "a" (F1 760, F2 1180, F3 2550 Hz). */
   laugh(o) {
@@ -264,7 +282,7 @@ function tones(list, type = 'triangle') {
   return b;
 }
 /* sound levels in the mix (before normalising) */
-const LEVEL = { build: .7, boom: 1, kick: .85, clap: .55, snare: .6, whoosh: .45, riser: .4, coin: .35, kaching: .55, fwoosh: .55, scratch: .6, bwomp: .6, tick: .3, tock: .3, pop: .4, ding: .4, shimmer: .45, laugh: 1.6, uiclick: .5, uicoin: .45, fanfare: .45, uitick: .35, tap: .5, buzz: .5, notif: .4, glitch: .4, jingle: .35, rewind: .45, sting: .9 };
+const LEVEL = { build: .7, boom: 1, kick: .85, clap: .55, snare: .6, whoosh: .45, riser: .4, coin: .35, kaching: .55, fwoosh: .55, scratch: .6, bwomp: .6, tick: .3, tock: .3, pop: .4, ding: .4, shimmer: .45, laugh: 1.6, uiclick: .5, uicoin: .45, fanfare: .45, uitick: .35, tap: .5, buzz: .5, notif: .4, glitch: .4, jingle: .35, rewind: .45, sting: .9, pencil: .35, amb: .5 };
 /* a short room on a send, for claps, the laugh, bells */
 const SEND = { build: .15, clap: .25, snare: .2, laugh: .22, ding: .35, shimmer: .4, kaching: .25, pop: .2, bwomp: .2 };
 function room(L, R) {

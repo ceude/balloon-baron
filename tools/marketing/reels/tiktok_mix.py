@@ -9,5 +9,5 @@ m = subprocess.run(['ffmpeg', '-hide_banner', '-i', video, '-i', voice, '-i', sf
 meas = json.loads(m[m.rindex('{'):m.rindex('}') + 1]); gain = -14 - float(meas['input_i'])
 print('measured', meas['input_i'], 'LUFS, gain', round(gain, 2), 'dB')
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-i', voice, '-i', sfx, '-filter_complex',
-                mix + f';[m]volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.84:attack=1:release=60:level=false,aresample=48000[o]',
+                mix + f';[m]volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.79:attack=1:release=60:level=false,aresample=48000[o]',
                 '-map', '0:v:0', '-map', '[o]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', out], check=True)
