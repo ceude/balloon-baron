@@ -1,0 +1,3 @@
+/* made with pocketsphinx (forced alignment of what she actually says, see girl2.js): [word as captioned, start s, end s]
+   on her clip's clock. */
+const GIRL2_WORDS = [["Okay,", 0.84, 1.1], ["don't", 1.1, 1.4], ["judge", 1.4, 1.64], ["my", 1.64, 1.8], ["apartment.", 1.8, 2.42], ["This", 2.42, 2.6], ["balloon", 2.6, 2.96], ["game", 2.96, 3.21], ["is", 3.21, 3.32], ["seriously", 3.32, 3.96], ["addictive.", 3.96, 4.6], ["Zero", 4.96, 5.35], ["ads,", 5.35, 5.86], ["I", 5.86, 6.01], ["just", 6.01, 6.19], ["kept", 6.19, 6.41], ["playing.", 6.41, 6.87], ["I", 7.08, 7.17], ["didn't", 7.17, 7.37], ["clean.", 7.37, 7.8], ["At", 8.16, 8.33], ["all.", 8.33, 8.61], ["Okay.", 8.8, 9.16], ["I'm", 9.42, 9.53], ["hooked.", 9.53, 10.03]];
