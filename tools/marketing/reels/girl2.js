@@ -1,14 +1,15 @@
 /* The apartment TikTok (REELS[12]), made like girl.js (the rooftop one): a woman (an AI selfie clip) walks through a
-   messy flat talking about the game. Her footage is the main picture, cropped tight to face and shoulders (the crop
-   window never goes below her collarbones); real gameplay cuts in on her words with her in a picture-in-picture; a
-   freeze-and-scratch beat after "At all."; the big end card.
+   messy flat talking about the game. Her footage is the main picture exactly as supplied (the full 9:16 frame scaled to
+   1080x1920, no crop, no zooms); she stays on screen the whole time, steady; the game shows in a rounded window over her
+   torso (below her face) that slides in while she talks about it, with the Day counter and a NO ADS stamp inside;
+   the big end card.
    What she actually says (pocketsphinx, girl2-words.js):
      "Okay, don't judge my apartment. This balloon game is seriously addictive. Zero ads, I just kept playing. I didn't
       clean. At all. Okay. I'm hooked."
      PAGE=girl2.html node render.js <raw> <out> 12   (girl2.html#nocaps: no captions)
      REELS_JS=noads.js,girl2-words.js,girl2.js node sfx.js …
      voice: her clip with FREEZE.dur of silence inserted at FREEZE.src and silence to the end; then tiktok_mix.py … */
-const FREEZE = { src: 8.61, dur: .35 };            /* the pause after "At all." */
+const FREEZE = { src: 8.61, dur: 0 };              /* no pause: her clip plays untouched */
 const SRC_END = 10.03, END_AT = SRC_END + FREEZE.dur, TOTAL2 = END_AT + 2.25, G2 = s => Math.round(s * FPS);
 /* reel time to her clip's time, and back */
 const srcOf = t => t < FREEZE.src ? t : t < FREEZE.src + FREEZE.dur ? FREEZE.src - .02 : Math.min(SRC_END - .02, t - FREEZE.dur);
@@ -16,30 +17,18 @@ const outOf2 = s => s < FREEZE.src ? s : s + FREEZE.dur;
 const W2 = (w, after = 0) => GIRL2_WORDS.find(x => x[0].toLowerCase().replace(/[^a-z']/g, '') === w && x[1] >= after - .01);
 const SHOW2 = typeof CAPS === 'undefined' ? true : CAPS;
 
-/* the tasteful crop: z 2.3 shows 43% of her frame's height, from just above her hair to her collarbones (7–51%); from
-   7.6 s she comes closer to the lens, so the window widens to z 2.0 from the top of the frame (0–50%), keeping her
-   whole face in and still ending at her collarbones. It follows her face left and right. */
-const cropAt = s => { const k = clamp((s - 7.6) / .4, 0, 1); return [lerp(2.3, 1.8, k), lerp(.29, .278, k)]; };
-const FACE_X = [[0, .51], [1.5, .47], [3, .5], [6, .5], [7.5, .53], [9, .5], [10.1, .5]];
-const faceX = s => { const j = Math.max(0, FACE_X.findIndex(q => q[0] > s) - 1), a = FACE_X[j], b = FACE_X[Math.min(FACE_X.length - 1, j + 1)]; return b[0] > a[0] ? lerp(a[1], b[1], clamp((s - a[0]) / (b[0] - a[0]), 0, 1)) : a[1]; };
-async function herShot(t, zMul = 1) {
-  const s = srcOf(t), img = await clip('girl2', s), [hx, hy, hr] = hand(t * FPS, .4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high';
-  ctx.translate(W / 2 + hx, H / 2 + hy); ctx.rotate(hr); ctx.translate(-W / 2, -H / 2);
-  /* a push-in only goes tighter, so the window's lower edge only rises */
-  const [cz, cy] = cropAt(s);
-  cover(img, cz * zMul, faceX(s), cy - (zMul - 1) * .3);
-  ctx.restore();
+async function herShot(t) {
+  /* her frame exactly as supplied: the full 9:16 picture scaled to 1080x1920, no crop, no zoom, no wobble */
+  const img = await clip('girl2', srcOf(t));
+  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, 0, 0, W, H); ctx.restore();
 }
-/* her in a rounded window on the right (below the hook band in the first 3 s), face only */
+/* her in a rounded window on the right (below the hook band in the first 3 s): her whole frame, scaled down */
 async function herPip(t, a) {
-  const s = srcOf(t), img = await clip('girl2', s), k = eBack(prog(t, a, a + .2), 1.8), x = 650, y = a < 3 ? 780 : 290, w = 260, h = 340;
+  const img = await clip('girl2', srcOf(t)), k = eBack(prog(t, a, a + .2), 1.8), x = 680, y = a < 3 ? 760 : 290, w = 230, h = 409;
   ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.scale(k, k); ctx.translate(-(x + w / 2), -(y + h / 2));
-  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.fillStyle = '#fff'; rrect(x - 6, y - 6, w + 12, h + 12, 34); ctx.fill(); ctx.shadowColor = 'transparent';
-  ctx.save(); rrect(x, y, w, h, 28); ctx.clip();
-  const sc = w / (img.width * .36), iw = img.width * sc, ih = img.height * sc;    /* 36% of her frame's width: face and neck */
-  ctx.drawImage(img, x + w / 2 - iw * faceX(s), y + h * .52 - ih * .3, iw, ih);
-  ctx.restore(); ctx.restore();
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.fillStyle = '#fff'; rrect(x - 6, y - 6, w + 12, h + 12, 30); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.save(); rrect(x, y, w, h, 24); ctx.clip(); ctx.drawImage(img, x, y, w, h); ctx.restore();
+  ctx.restore();
 }
 /* the gameplay, on her words (her clip's times) */
 const CUTS2 = [
@@ -81,7 +70,7 @@ function captions2(t) {
   const c = chunks.find(ch => ch.includes(i)), size = 84;
   ctx.save(); ctx.font = `900 ${size}px Inter`; ctx.letterSpacing = '-1px'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
   const words = c.map(k => L[k][0]), sp = size * .28, ws = words.map(w => ctx.measureText(w).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1), sc = Math.min(1, 820 / tot);
-  ctx.translate(505, 690); ctx.scale(sc, sc); /* over her hairline: the crop is tight, so lower down they'd cover her mouth (and y 250-600 stays free) */
+  ctx.translate(505, 1482); ctx.scale(sc, sc); /* below her face and under the game window, above the bottom 400 px */
   let x = -tot / 2;
   words.forEach((w, j) => { ctx.strokeStyle = '#000'; ctx.lineWidth = size * .2; ctx.strokeText(w, x, size * .35); ctx.fillStyle = c[j] === i ? '#ffd23f' : '#fff'; ctx.fillText(w, x, size * .35); x += ws[j] + sp; });
   ctx.restore();
@@ -101,41 +90,58 @@ function bigCard2(t, a) {
   line('No ads.', 1330, '700 44px Inter', 'rgba(255,255,255,.85)', .6);
 }
 
+/* the gameplay window: a rounded card over her torso (below her chin, clear of her face), sliding in on "This balloon
+   game" and out after "kept playing"; its contents change inside it with short crossfades */
+const WIN = { x: 250, y: 965, w: 580, h: 470 }, WIN_IN = W2('this')[1] - .03, WIN_OUT = W2('playing')[2] + .05;
+async function winFrame(c, t) {
+  let o = c.o; const img = await clip(c.id, (t - c.from) * (o.speed || 1), 1, o.start || 0);
+  /* the window is wide, so it frames the town itself rather than the cuts' tall full-screen crops */
+  const wz = c === CUTS2[0] ? [1.05, .5, .4] /* balloons over the town */ : { world: [1.5, .5, .12], auto: [1.1, .45, .5] }[c.id] || [1.08, .45, .52];
+  o = Object.assign({}, o, { z: wz[0], fx: wz[1], fy: wz[2] });
+  const z = o.z || 1.3, sc = Math.max(WIN.w / img.width, WIN.h / img.height) * z, iw = img.width * sc, ih = img.height * sc;
+  const x = clamp(WIN.x + WIN.w / 2 - (o.fx ?? .5) * iw, WIN.x + WIN.w - iw, WIN.x), y = clamp(WIN.y + WIN.h / 2 - (o.fy ?? .4) * ih, WIN.y + WIN.h - ih, WIN.y);
+  ctx.drawImage(img, x, y, iw, ih);
+}
+async function gameWindow(t) {
+  if (t < WIN_IN || t > WIN_OUT + .4) return;
+  const kin = eOut(prog(t, WIN_IN, WIN_IN + .35)), kout = eIn(prog(t, WIN_OUT, WIN_OUT + .35)), dy = (1 - kin) * 120 + kout * 120, a = kin * (1 - kout);
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(0, dy);
+  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 12; ctx.fillStyle = '#fff'; rrect(WIN.x - 8, WIN.y - 8, WIN.w + 16, WIN.h + 16, 40); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.save(); rrect(WIN.x, WIN.y, WIN.w, WIN.h, 32); ctx.clip();
+  const i = Math.max(0, CUTS2.findIndex(c => t >= c.from && t < c.to) < 0 ? CUTS2.length - 1 : CUTS2.findIndex(c => t >= c.from && t < c.to)), c = CUTS2[i];
+  if (i > 0 && t - c.from < .15) { await winFrame(CUTS2[i - 1], t); ctx.globalAlpha = a * (t - c.from) / .15; }
+  await winFrame(c, t);
+  ctx.restore();
+  ctx.globalAlpha = a;
+  const cd = CUTS2.filter(x => x.day && t >= x.from).pop();
+  if (cd && t < WIN_OUT) { const k = eBack(prog(t, cd.from, cd.from + .2), 2); ctx.save(); ctx.translate(WIN.x + 140, WIN.y + WIN.h - 60); ctx.scale(k * .7, k * .7); ctx.translate(-430, -1120); dayChip(t, cd.from, cd.day); ctx.restore(); }
+  if (t >= W2('ads')[1] && t < W2('i')[1] + .1) stamp2(t, W2('ads')[1], WIN.x + WIN.w / 2, WIN.y + WIN.h / 2);
+  ctx.restore();
+}
+
 REELS[12] = {
   frames: G2(TOTAL2),
-  grain: .025,
+  grain: .02,
   async draw(f) {
-    const t = f / FPS, s = srcOf(t);
+    const t = f / FPS;
     if (t >= END_AT) {
       const d = t - END_AT;
-      await shot('empire', f, G2(END_AT), { speed: .6, zoom: [[G2(END_AT), 1.3, .5, .5]], filter: `blur(${Math.min(14, d * 60)}px) brightness(${1 - Math.min(.45, d * 2)})` });
+      await shot('empire', f, G2(END_AT), { speed: .6, hand: 0, zoom: [[G2(END_AT), 1.3, .5, .5]], filter: `blur(${Math.min(14, d * 60)}px) brightness(${1 - Math.min(.45, d * 2)})` });
       bigCard2(t, END_AT + .15);
       return;
     }
-    const cut = t < FREEZE.src && CUTS2.find(c => s >= c.from && s < c.to);
-    if (cut) {
-      await shot(cut.id, f, G2(cut.from), cut.o);
-      blink(f, G2(cut.from), .4);
-      if (cut.day) dayChip(t, cut.from, cut.day);
-      if (cut.stamp) stamp2(t, W2('ads')[1], 430, 930);
-      await herPip(t, cut.from);
-    } else {
-      /* her: the freeze beat after "At all." (a sudden zoom, held), then the push-in on "I'm hooked." */
-      let zm = 1;
-      if (t >= FREEZE.src && t < FREEZE.src + FREEZE.dur) zm = 1.08;
-      if (t >= outOf2(W2("i'm")[1]) - .05) zm = 1 + .04 * eOut(prog(t, outOf2(W2("i'm")[1]) - .05, outOf2(W2('hooked')[2])));
-      await herShot(t, zm);
-      if (t >= FREEZE.src && t < FREEZE.src + FREEZE.dur) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, 0, W, H); }
-    }
+    /* her, the whole time, untouched; the game floats over her torso while she talks about it */
+    await herShot(t);
+    await gameWindow(t);
     captions2(t);
   },
 };
 
 /* ======================= sound (sfx.js): light effects under her voice ======================= */
 REELS[12].sfx = [
-  ...CUTS2.map(c => [G2(c.from), 'whoosh', { short: 1, g: .35 }]),
-  ...CUTS2.filter(c => c.day).map((c, i) => [G2(c.from), 'pop', { g: .5 + i * .05 }]),
-  [G2(W2('ads')[1]), 'boom', { g: .55 }], [G2(W2('ads')[1]), 'clap', { g: .4 }],             /* NO ADS */
-  [G2(FREEZE.src), 'scratch', { g: .6 }],                                                       /* At all. */
+  [G2(WIN_IN), 'whoosh', { short: 1, g: .3 }], [G2(WIN_OUT), 'whoosh', { short: 1, g: .25, rev: 1 }],
+  ...CUTS2.filter(c => c.day).map((c, i) => [G2(c.from), 'pop', { g: .45 + i * .04 }]),
+  [G2(W2('ads')[1]), 'clap', { g: .4 }], [G2(W2('ads')[1]), 'kick', { g: .4 }],               /* NO ADS */
   [G2(END_AT + .15), 'boom', { g: .9 }], [G2(END_AT + .15), 'pop'], [G2(END_AT + .15) + 3, 'shimmer', { g: .5 }], [G2(END_AT + .6), 'uicoin', { g: .6 }],
 ];
