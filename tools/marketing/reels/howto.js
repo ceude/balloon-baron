@@ -150,9 +150,9 @@ function fieldTarget(x, y, k) {
 }
 
 /* ---------- the store-style card (mid-way) and the end card ---------- */
-function storeCard(t) {
-  if (t < CARD.from || t > CARD.to + .4) return;
-  const kin = eOut(prog(t, CARD.from, CARD.from + .35)), kout = eIn(prog(t, CARD.to, CARD.to + .35)), y = 1290 + (1 - kin) * 260 + kout * 260, a = kin * (1 - kout);
+function storeCard(t, card = CARD) { /* howto2.js passes its own timing */
+  const CARD_ = card; if (t < CARD_.from || t > CARD_.to + .4) return;
+  const kin = eOut(prog(t, CARD_.from, CARD_.from + .35)), kout = eIn(prog(t, CARD_.to, CARD_.to + .35)), y = 1290 + (1 - kin) * 260 + kout * 260, a = kin * (1 - kout);
   ctx.save(); ctx.globalAlpha = a;
   const x = 150, w = 780, h = 200;
   ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.fillStyle = 'rgba(255,255,255,.97)'; rrect(x, y, w, h, 40); ctx.fill(); ctx.shadowColor = 'transparent';
