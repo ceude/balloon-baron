@@ -760,6 +760,7 @@ struct TourOfferView: View {
 
     private func close() {
         store.showTourOffer = false
+        store.tourOfferInSheet = false
         store.showNextHezarfen()
     }
 }

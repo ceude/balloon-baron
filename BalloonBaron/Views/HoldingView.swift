@@ -40,8 +40,19 @@ struct HoldingView: View {
                     .transition(.opacity)
                     .zIndex(10)
             }
+            if store.showTourOffer && store.tourOfferInSheet && onClose != nil {
+                TourOfferView()
+                    .foregroundStyle(Theme.ink)
+                    .transition(.opacity)
+                    .zIndex(11)
+            }
         }
+        .animation(.easeOut(duration: 0.25), value: store.showTourOffer)
         .foregroundStyle(HoldingLux.text)
+        .onDisappear {
+            // the sheet swiped away with the offer up: the offer goes with it
+            if onClose != nil && store.tourOfferInSheet { store.showTourOffer = false; store.tourOfferInSheet = false }
+        }
     }
 
     @ViewBuilder
@@ -383,7 +394,10 @@ struct HoldingView: View {
                     }
                     HoldingPill(title: loc("map.go")) { store.goTo(r) }
                 } else if game.state.needsPack(r) {
-                    HoldingPill(title: loc("map.openTour", storePrice(.worldTour)), style: .gold) { store.showTourOffer = true }
+                    HoldingPill(title: loc("map.openTour", storePrice(.worldTour)), style: .gold) {
+                        store.tourOfferInSheet = onClose != nil
+                        store.showTourOffer = true
+                    }
                 } else {
                     HoldingPill(title: loc("map.enter", eurH(r.entryFee)), style: .gold, enabled: game.canEnterRegion(r)) { store.goTo(r) }
                 }

@@ -74,6 +74,9 @@ final class GameStore {
     var showFactoryOrder = false
     /// v115: the Grand Tour offer (after the Baron of Cappadocia ceremony, or when a new region is out of reach).
     var showTourOffer = false
+    /// v144.1 (App Store): the offer was asked for from a holding desk's sheet (Regions), so it opens over that sheet;
+    /// drawn at the app's root it stayed behind it and showed only once the sheet was closed.
+    var tourOfferInSheet = false
     /// v118: the hotel whose sale waits for a yes (market card or rescue plan).
     var hotelSale: Hotel?
     /// v118: a bankrupt rival's hotel offered to you (`HotelBargainView`).
@@ -1044,7 +1047,7 @@ final class GameStore {
         deal = nil; buyLoan = nil; poach = nil; hezarfen = nil; postcard = nil; paper = nil; morningEvent = nil
         chapter = nil; merge = nil; letter = false; contractCard = nil; contractScene = nil; hotelSale = nil
         hotelBargain = nil; showShowCard = false; showGlowCard = false; showTempFlag = false; showRescue = false
-        showFactoryOrder = false; showTourOffer = false; townCard = nil; guided = nil; showShots = nil
+        showFactoryOrder = false; showTourOffer = false; tourOfferInSheet = false; townCard = nil; guided = nil; showShots = nil
         game?.state.local.reviews.removeAll { $0.stars < 4 } // the review ticker shows the happy ones
         game?.state.weather?.flag = .green // every advanced day flies
         game?.state.mergeNews = nil

@@ -133,7 +133,7 @@ struct RootView: View {
             if store.showFactoryOrder {
                 FactoryOrderView().transition(.opacity)
             }
-            if store.showTourOffer {
+            if store.showTourOffer && !store.tourOfferInSheet {
                 TourOfferView().transition(.opacity)
             }
             if let b = store.hotelBargain {
