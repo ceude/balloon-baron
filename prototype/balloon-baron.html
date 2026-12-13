@@ -7685,7 +7685,8 @@ function draw(dt) {
       const v = S.weather.layers[i], y = sy(CENTERS[i]), active = curAlt >= BANDS[i][0] && curAlt < BANDS[i][1];
       if (i > 0) { const ly = sy(BANDS[i][0]); ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.setLineDash([8, 6]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke(); ctx.setLineDash([]);
         ctx.font = '700 11px "Barlow Condensed", system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.textAlign = 'right'; ctx.fillText(`${BANDS[i][0]} m`, W - 10, ly - 4); ctx.textAlign = 'left'; ctx.font = '700 13px "Barlow Condensed", system-ui, sans-serif'; }
-      const len = 12 + Math.abs(v) * 5, x0 = 14, dir = Math.sign(v) || 1, ax0 = dir > 0 ? x0 : x0 + len, ax1 = dir > 0 ? x0 + len : x0;
+      /* v144.1: capped so a strong wind's arrow stops short of its number */
+      const len = Math.min(12 + Math.abs(v) * 5, 44), x0 = 14, dir = Math.sign(v) || 1, ax0 = dir > 0 ? x0 : x0 + len, ax1 = dir > 0 ? x0 + len : x0;
       ctx.fillStyle = active ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.35)';
       rrect(6, y - 13, 112, 26, 13); ctx.fill();
       ctx.strokeStyle = ctx.fillStyle = active ? '#ff5e3a' : '#2b2350'; ctx.lineWidth = 3; ctx.lineCap = 'round';

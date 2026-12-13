@@ -1161,7 +1161,8 @@ private enum FlightPainter {
                 ctx.draw(Text(verbatim: loc("flight.lineAlt", num(Int(band.lowerBound)))).font(sceneFont(11, .bold, condensed: true))
                             .foregroundColor(.white.opacity(0.75)), at: CGPoint(x: cam.size.width - 10, y: ly - 4), anchor: .bottomTrailing)
             }
-            let len = CGFloat(12 + abs(v) * 5), x0: CGFloat = 14, dir: CGFloat = v < 0 ? -1 : 1
+            // v144.1 (App Store): capped so a strong wind's arrow (52 km/h) stops short of its number instead of striking it
+            let len = CGFloat(min(12 + abs(v) * 5, 44)), x0: CGFloat = 14, dir: CGFloat = v < 0 ? -1 : 1
             let ax0 = dir > 0 ? x0 : x0 + len, ax1 = dir > 0 ? x0 + len : x0
             ctx.fill(rrect(6, y - 13, 112, 26, 13), with: .color(.white.opacity(active ? 0.95 : 0.35)))
             let c = active ? Theme.coral : Theme.ink
