@@ -494,7 +494,7 @@ struct BazaarView: View {
                     Text(StoreItem.founder.title).font(Theme.font(22, .heavy, condensed: true)).foregroundStyle(Color(hex: "#ffd27a"))
                     Spacer()
                     if worth {
-                        Text(loc("store.off", StoreItem.percent(s.bundleOff))).font(Theme.font(13, .heavy)).foregroundStyle(.white)
+                        Text(loc("store.off", StoreItem.percent(shop.off(.founder, s.bundleLeft)))).font(Theme.font(13, .heavy)).foregroundStyle(.white)
                             .padding(.horizontal, 9).padding(.vertical, 3).background(Theme.coral, in: Capsule())
                     }
                 }
@@ -516,8 +516,8 @@ struct BazaarView: View {
                         Text(loc("bazaar.yours")).font(Theme.font(14, .heavy)).foregroundStyle(.white)
                             .padding(.horizontal, 9).padding(.vertical, 2).background(Theme.green, in: Capsule())
                     } else {
-                        if worth {
-                            Text(StoreItem.price(of: s.bundleWas)).font(Theme.font(13)).strikethrough().foregroundStyle(.white.opacity(0.6))
+                        if worth, let was = shop.total(s.bundleLeft) {
+                            Text(was).font(Theme.font(13)).strikethrough().foregroundStyle(.white.opacity(0.6))
                         }
                         Text(shop.label(.founder)).font(Theme.font(20, .heavy, condensed: true)).foregroundStyle(.white)
                             .lineLimit(1).minimumScaleFactor(0.6)
@@ -578,9 +578,9 @@ struct StoreItemView: View {
             CardText.lead(lead(s))
             if item == .founder, let s, s.bundleWorth {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(StoreItem.price(of: s.bundleWas)).font(Theme.font(16)).strikethrough().foregroundStyle(Theme.ink2)
+                    if let was = shop.total(s.bundleLeft) { Text(was).font(Theme.font(16)).strikethrough().foregroundStyle(Theme.ink2) }
                     Text(shop.price(.founder)).font(Theme.font(28, .heavy, condensed: true)).foregroundStyle(Theme.ink)
-                    Text(loc("store.off", StoreItem.percent(s.bundleOff))).font(Theme.font(13, .heavy)).foregroundStyle(.white)
+                    Text(loc("store.off", StoreItem.percent(shop.off(.founder, s.bundleLeft)))).font(Theme.font(13, .heavy)).foregroundStyle(.white)
                         .padding(.horizontal, 9).padding(.vertical, 3).background(Theme.coral, in: Capsule())
                 }
                 .frame(maxWidth: .infinity)
@@ -609,9 +609,9 @@ struct StoreItemView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(loc("store.orAll", StoreItem.founder.title)).font(Theme.font(13, .bold)).foregroundStyle(Theme.ink)
                         HStack(spacing: 4) {
-                            Text(StoreItem.price(of: s.bundleWas)).strikethrough().foregroundStyle(Theme.ink2)
+                            if let was = shop.total(s.bundleLeft) { Text(was).strikethrough().foregroundStyle(Theme.ink2) }
                             Text(shop.price(.founder)).bold()
-                            Text("· " + loc("store.off", StoreItem.percent(s.bundleOff)))
+                            Text("· " + loc("store.off", StoreItem.percent(shop.off(.founder, s.bundleLeft))))
                         }
                         .font(Theme.font(13)).foregroundStyle(Theme.ink)
                     }
@@ -714,7 +714,7 @@ struct TourOfferView: View {
             CardText.lead(loc("tour.lead"))
             option(.worldTour, sub: loc("tour.worldSub"), was: nil, main: true)
             if let s, !s.owned(.founder) {
-                option(.supporter, sub: loc("tour.supporterSub", StoreItem.founder.title), was: StoreItem.price(of: StoreItem.worldTour.euro + StoreItem.founder.euro), main: false)
+                option(.supporter, sub: loc("tour.supporterSub", StoreItem.founder.title), was: shop.total([.worldTour, .founder]), main: false)
             }
             if let note = shop.note { CardText.hint(note) }
             Button {

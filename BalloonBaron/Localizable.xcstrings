@@ -107825,43 +107825,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mara +20 % · Rekorde −25 %"
+            "value": "Maasai Mara verdient im Autopilot +20 %\nRekordversuche kosten 25 % weniger"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mara +20% · Records −25%"
+            "value": "Maasai Mara earns +20% on autopilot\nRecord attempts cost 25% less"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mara +20 % · Récords −25 %"
+            "value": "Maasai Mara gana +20 % en automático\nLos intentos de récord cuestan un 25 % menos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mara +20 % · Records −25 %"
+            "value": "Le Maasai Mara gagne +20 % en pilote auto\nLes tentatives de record coûtent 25 % de moins"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "マラ +20% · 記録 −25%"
+            "value": "マサイマラの自動運営の稼ぎ +20%\n記録挑戦が25%安い"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "마라 +20% · 기록 −25%"
+            "value": "마사이마라 자동 운영 수입 +20%\n기록 도전 비용 25% 할인"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mara +%20 · Rekor −%25"
+            "value": "Maasai Mara otomatikteyken +%20 kazanır\nRekor denemeleri %25 ucuz"
           }
         }
       }
@@ -107919,43 +107919,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kappadokien +25 % Autopilot"
+            "value": "Kappadokien verdient im Autopilot +25 %"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cappadocia +25% autopilot"
+            "value": "Cappadocia earns +25% on autopilot"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Capadocia +25 % automático"
+            "value": "Capadocia gana +25 % en automático"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cappadoce +25 % en pilote auto"
+            "value": "La Cappadoce gagne +25 % en pilote auto"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "カッパドキア自動運営 +25%"
+            "value": "カッパドキアの自動運営の稼ぎ +25%"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "카파도키아 자동 운영 +25%"
+            "value": "카파도키아 자동 운영 수입 +25%"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kapadokya +%25 otomatik kazanç"
+            "value": "Kapadokya otomatikteyken +%25 kazanır"
           }
         }
       }
@@ -108013,43 +108013,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV −25 % · Albuquerque +20 %"
+            "value": "TV-Kampagnen kosten 25 % weniger\nAlbuquerque verdient im Autopilot +20 %"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV −25% · Albuquerque +20%"
+            "value": "TV campaigns cost 25% less\nAlbuquerque earns +20% on autopilot"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV −25 % · Albuquerque +20 %"
+            "value": "Las campañas de TV cuestan un 25 % menos\nAlbuquerque gana +20 % en automático"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Télé −25 % · Albuquerque +20 %"
+            "value": "Les campagnes télé coûtent 25 % de moins\nAlbuquerque gagne +20 % en pilote auto"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV −25% · アルバカーキ +20%"
+            "value": "テレビCMが25%安い\nアルバカーキの自動運営の稼ぎ +20%"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV −25% · 앨버커키 +20%"
+            "value": "TV 광고 비용 25% 할인\n앨버커키 자동 운영 수입 +20%"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV −%25 · Albuquerque +%20"
+            "value": "TV kampanyaları %25 ucuz\nAlbuquerque otomatikteyken +%20 kazanır"
           }
         }
       }
@@ -108107,43 +108107,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bristol +20 % · Doku −20 %"
+            "value": "Bristol: +20 % Touristen und Autopilot-Einnahmen\nDie Doku-Serie kostet 20 % weniger"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bristol +20% · Documentary −20%"
+            "value": "Bristol: +20% tourists and autopilot earnings\nThe documentary costs 20% less"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bristol +20 % · Documental −20 %"
+            "value": "Bristol: +20 % turistas y ganancias en automático\nLa serie documental cuesta un 20 % menos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bristol +20 % · Documentaire −20 %"
+            "value": "Bristol : +20 % de touristes et de gains en pilote auto\nLa série documentaire coûte 20 % de moins"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ブリストル +20% · ドキュメンタリー −20%"
+            "value": "ブリストルの観光客と自動運営の稼ぎ +20%\nドキュメンタリーが20%安い"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "브리스톨 +20% · 다큐 −20%"
+            "value": "브리스톨 관광객과 자동 운영 수입 +20%\n다큐멘터리 비용 20% 할인"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bristol +%20 · Belgesel −%20"
+            "value": "Bristol'de turist ve otomatik kazanç +%20\nBelgesel dizisi %20 ucuz"
           }
         }
       }
@@ -108201,43 +108201,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Promis −25 %"
+            "value": "Promi-Verträge kosten 25 % weniger"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Celebrities −25%"
+            "value": "Celebrity deals cost 25% less"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Famosos −25 %"
+            "value": "Los contratos con famosos cuestan un 25 % menos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Célébrités −25 %"
+            "value": "Les contrats de célébrités coûtent 25 % de moins"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "有名人 −25%"
+            "value": "有名人との契約が25%安い"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "유명인 −25%"
+            "value": "유명인 계약 비용 25% 할인"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ünlü −%25"
+            "value": "Ünlü reklam yüzü sözleşmeleri %25 ucuz"
           }
         }
       }
@@ -108295,43 +108295,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Luxor +20 % · Touristen +5 % · Designs"
+            "value": "+5 % Touristen in allen Regionen\nLuxor verdient im Autopilot +20 %\nBallondesigns gratis und kreativer"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Luxor +20% · Tourists +5% · Designs"
+            "value": "+5% tourists in every region\nLuxor earns +20% on autopilot\nFree, more creative balloon designs"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Luxor +20 % · Turistas +5 % · Diseños"
+            "value": "+5 % turistas en todas las regiones\nLuxor gana +20 % en automático\nDiseños de globo gratis y más creativos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Louxor +20 % · Touristes +5 % · Motifs"
+            "value": "+5 % de touristes dans toutes les régions\nLouxor gagne +20 % en pilote auto\nMotifs de ballon gratuits et plus créatifs"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ルクソール +20% · 観光客 +5% · デザイン"
+            "value": "全地域で観光客 +5%\nルクソールの自動運営の稼ぎ +20%\n気球デザインが無料で、より独創的に"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "룩소르 +20% · 관광객 +5% · 디자인"
+            "value": "모든 지역 관광객 +5%\n룩소르 자동 운영 수입 +20%\n열기구 디자인 무료, 창의성 상승"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Luksor +%20 · Turist +%5 · Tasarım"
+            "value": "Bütün bölgelerde turist +%5\nLuksor otomatikteyken +%20 kazanır\nBalon tasarımları bedava ve daha yaratıcı"
           }
         }
       }

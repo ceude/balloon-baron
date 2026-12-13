@@ -10177,14 +10177,16 @@ const CELEBS = ['Selin Arda (oyuncu)', 'Kenji Mori (aktör)', 'Lucía Varela (ş
    v140 (developer): every office has a daily rent and staff (`rent`, € a day), paid by the holding each evening.
    Seoul: 25% off the celebrity (no longer twice as long). Tokyo: Asian tour operators, +5% tourists in every region
    (the one you play and the parked ones). Paris: Bristol +20% also while you play there (tourists). */
+/* v144.1 (developer, 1.0.1 on the App Store: "Ünlü −%25, kim ne anlasın"): each perk says what gets cheaper or
+   earns more, one per line */
 const HQ_CITIES = {
   /* v141.1 (developer): listed İstanbul, Seoul, New York, London, Tokyo, Dubai everywhere (the save keys stay) */
-  ist: { name: 'İstanbul', cost: 650000, rent: 1000, perk: 'Kapadokya +%25 otomatik kazanç', icon: glyph('ist') },
-  sel: { name: 'Seul', cost: 700000, rent: 1500, perk: 'Ünlü −%25', icon: glyph('sel') },
-  nyc: { name: 'New York', cost: 750000, rent: 2000, need: 'abq', perk: 'TV −%25 · Albuquerque +%20', icon: glyph('nyc') },
-  par: { name: 'Londra', cost: 750000, rent: 2000, need: 'bri', perk: 'Bristol +%20 · Belgesel −%20', icon: glyph('par') },
-  tyo: { name: 'Tokyo', cost: 700000, rent: 1500, need: 'lux', perk: 'Luksor +%20 · Turist +%5 · Tasarım', icon: glyph('tyo') },
-  dxb: { name: 'Dubai', cost: 700000, rent: 1500, need: 'mara', perk: 'Mara +%20 · Rekor −%25', icon: glyph('dxb') }
+  ist: { name: 'İstanbul', cost: 650000, rent: 1000, perk: 'Kapadokya otomatikteyken +%25 kazanır', icon: glyph('ist') },
+  sel: { name: 'Seul', cost: 700000, rent: 1500, perk: 'Ünlü reklam yüzü sözleşmeleri %25 ucuz', icon: glyph('sel') },
+  nyc: { name: 'New York', cost: 750000, rent: 2000, need: 'abq', perk: 'TV kampanyaları %25 ucuz\nAlbuquerque otomatikteyken +%20 kazanır', icon: glyph('nyc') },
+  par: { name: 'Londra', cost: 750000, rent: 2000, need: 'bri', perk: 'Bristol\'de turist ve otomatik kazanç +%20\nBelgesel dizisi %20 ucuz', icon: glyph('par') },
+  tyo: { name: 'Tokyo', cost: 700000, rent: 1500, need: 'lux', perk: 'Bütün bölgelerde turist +%5\nLuksor otomatikteyken +%20 kazanır\nBalon tasarımları bedava ve daha yaratıcı', icon: glyph('tyo') },
+  dxb: { name: 'Dubai', cost: 700000, rent: 1500, need: 'mara', perk: 'Maasai Mara otomatikteyken +%20 kazanır\nRekor denemeleri %25 ucuz', icon: glyph('dxb') }
 };
 /* v141 (developer): an office opens only in a region's orbit: New York with Albuquerque, Tokyo with Luxor, London with
    Bristol, Dubai with the Maasai Mara (the region entered). İstanbul and Seoul need nothing. One already open stays. */
@@ -10771,14 +10773,14 @@ function hqOffices(body) {
   const grid = h('div', 'offices');
   for (const k in HQ_CITIES) {
     const c = HQ_CITIES[k], own = hasOffice(k), it = h('div', 'office' + (own ? ' on' : ''));
-    it.innerHTML = `<div class="oi">${c.icon}</div><div class="onm">${c.name}</div><div class="op">${c.perk}</div><div class="orent">Kira: ${eurH(c.rent)}/gün</div>`;
+    it.innerHTML = `<div class="oi">${c.icon}</div><div class="onm">${c.name}</div><div class="op">${c.perk.replace(/\n/g, '<br>')}</div><div class="orent">Kira: ${eurH(c.rent)}/gün</div>`;
     if (own) it.appendChild(h('div', 'ostat', 'Açık'));
     else if (!officeOpenable(k)) { it.classList.add('lock'); it.appendChild(h('div', 'olock', `${LOCK}<span>Açan bölge: <b>${REGION_DEF[c.need].name}</b></span>`)); }
     else {
       const b = h('button', 'dcta', `Aç ${eurH(c.cost)}`); b.disabled = (S.holding || 0) < c.cost;
       b.onclick = () => holdBuy(c.cost, () => {
         if (!H.offices) H.offices = {}; H.offices[k] = S.day; holdDeed('office');
-        S.hezQ.push(officeCount() === 6 ? 'news:Altı ofisin de açık evlat! İstanbul\'dan Londra\'ya, Dubai\'den Tokyo\'ya... Holding giderlerin %15\'e indi. Sabah kahveni hangi şehirde içeceğini sen seç.' : officeCount() === 4 ? 'news:Dört ofisin açık evlat! Artık gerçek bir dünya şirketisin. Ortak giderler azaldı, holding giderlerin %20\'ye indi.' : `news:Yeni ofisin açıldı evlat: ${c.name}! ${c.perk}`);
+        S.hezQ.push(officeCount() === 6 ? 'news:Altı ofisin de açık evlat! İstanbul\'dan Londra\'ya, Dubai\'den Tokyo\'ya... Holding giderlerin %15\'e indi. Sabah kahveni hangi şehirde içeceğini sen seç.' : officeCount() === 4 ? 'news:Dört ofisin açık evlat! Artık gerçek bir dünya şirketisin. Ortak giderler azaldı, holding giderlerin %20\'ye indi.' : `news:Yeni ofisin açıldı evlat: ${c.name}! ${c.perk.replace(/\n/g, ' · ')}`);
       });
       it.appendChild(b);
     }

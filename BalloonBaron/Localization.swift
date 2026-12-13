@@ -214,7 +214,7 @@ extension HezMessage {
         case .enteredRegion(let r): loc("hez.entered.\(r.rawValue)", eur(r.startCash))
         case .fiestaStarted: loc(currentRegion == .lux || currentRegion == .bri || currentRegion == .mara ? "hez.fiestaStarted.\(currentRegion.rawValue)" : "hez.fiestaStarted")
         case let .regionIssue(r, i): loc("hez.regionIssue", r.title, i.body)
-        case .officeOpened(let o): loc("hez.officeOpened", o.title) + " " + o.perk
+        case .officeOpened(let o): loc("hez.officeOpened", o.title) + " " + o.perk.replacingOccurrences(of: "\n", with: " · ")
         case .allOffices: loc("hez.allOffices")
         case .sixOffices: loc("hez.sixOffices")
         case .celebritySigned(let i): loc("hez.celebritySigned", celebrityName(i))

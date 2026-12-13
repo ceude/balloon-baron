@@ -42,6 +42,26 @@ final class Shop {
     /// v144: the price as the shop shows it: the App Store's, "…" while it loads, or "Price unavailable".
     func label(_ k: StoreItem) -> String { products[k]?.displayPrice ?? (loading ? "…" : loc("shop.noPrice")) }
 
+    /// The items' App Store prices added up, in the player's currency ("₺749,98"), for a struck-through "was" price.
+    /// nil until every one of them is loaded: a sum in euros next to a price in lira meant nothing.
+    func total(_ ks: [StoreItem]) -> String? {
+        let ps = ks.compactMap { products[$0] }
+        guard !ps.isEmpty, ps.count == ks.count, let first = ps.first else { return nil }
+        return ps.reduce(Decimal(0)) { $0 + $1.price }.formatted(first.priceFormatStyle)
+    }
+
+    /// How much `k` saves on buying `ks` one by one, in percent, from the App Store's prices (the tier prices until they load).
+    func off(_ k: StoreItem, _ ks: [StoreItem]) -> Int {
+        let ps = ks.compactMap { products[$0] }
+        guard let p = products[k], !ps.isEmpty, ps.count == ks.count else {
+            let was = ks.reduce(0) { $0 + $1.euro }
+            return was > 0 ? Int(((1 - k.euro / was) * 100).rounded()) : 0
+        }
+        let was = NSDecimalNumber(decimal: ps.reduce(Decimal(0)) { $0 + $1.price }).doubleValue
+        let now = NSDecimalNumber(decimal: p.price).doubleValue
+        return was > 0 ? Int(((1 - now / was) * 100).rounded()) : 0
+    }
+
     /// v144: some product the App Store should sell didn't come back (no network, sandbox trouble).
     var missing: Bool { StoreItem.allCases.contains { $0.isProduct && products[$0] == nil } }
 

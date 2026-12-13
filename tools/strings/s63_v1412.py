@@ -13,18 +13,27 @@ add("holding.officesRentDay", "Rent: %@ a day.", "Kira: günde %@.", "Miete: %@ 
     "家賃：1日%@。", "임대료: 하루 %@.")
 add("holding.office.rent", "Rent: %@/day", "Kira: %@/gün", "Miete: %@/Tag", "Alquiler: %@/día", "家賃：%@/日", "임대료: %@/일")
 add("holding.officeLocked", "Opens with %@", "Açan bölge: %@", "Öffnet mit %@", "Se abre con %@", "%@で開放", "%@ 진출 시 개방")
+# v144.1 (developer, 1.0.1 on the App Store: "Ünlü −%25 — who'd understand that?"): each perk says what gets
+# cheaper or earns more, one per line ("\n"; the Hezarfen line joins them with " · ").
 PERKS = {
-    "ist": ("Cappadocia +25% autopilot", "Kapadokya +%25 otomatik kazanç", "Kappadokien +25 % Autopilot", "Capadocia +25 % automático",
-            "カッパドキア自動運営 +25%", "카파도키아 자동 운영 +25%"),
-    "sel": ("Celebrities −25%", "Ünlü −%25", "Promis −25 %", "Famosos −25 %", "有名人 −25%", "유명인 −25%"),
-    "nyc": ("TV −25% · Albuquerque +20%", "TV −%25 · Albuquerque +%20", "TV −25 % · Albuquerque +20 %", "TV −25 % · Albuquerque +20 %",
-            "TV −25% · アルバカーキ +20%", "TV −25% · 앨버커키 +20%"),
-    "par": ("Bristol +20% · Documentary −20%", "Bristol +%20 · Belgesel −%20", "Bristol +20 % · Doku −20 %", "Bristol +20 % · Documental −20 %",
-            "ブリストル +20% · ドキュメンタリー −20%", "브리스톨 +20% · 다큐 −20%"),
-    "tyo": ("Luxor +20% · Tourists +5% · Designs", "Luksor +%20 · Turist +%5 · Tasarım", "Luxor +20 % · Touristen +5 % · Designs",
-            "Luxor +20 % · Turistas +5 % · Diseños", "ルクソール +20% · 観光客 +5% · デザイン", "룩소르 +20% · 관광객 +5% · 디자인"),
-    "dxb": ("Mara +20% · Records −25%", "Mara +%20 · Rekor −%25", "Mara +20 % · Rekorde −25 %", "Mara +20 % · Récords −25 %",
-            "マラ +20% · 記録 −25%", "마라 +20% · 기록 −25%"),
+    "ist": ("Cappadocia earns +25% on autopilot", "Kapadokya otomatikteyken +%25 kazanır",
+            "Kappadokien verdient im Autopilot +25 %", "Capadocia gana +25 % en automático",
+            "カッパドキアの自動運営の稼ぎ +25%", "카파도키아 자동 운영 수입 +25%"),
+    "sel": ("Celebrity deals cost 25% less", "Ünlü reklam yüzü sözleşmeleri %25 ucuz",
+            "Promi-Verträge kosten 25 % weniger", "Los contratos con famosos cuestan un 25 % menos",
+            "有名人との契約が25%安い", "유명인 계약 비용 25% 할인"),
+    "nyc": ("TV campaigns cost 25% less\nAlbuquerque earns +20% on autopilot", "TV kampanyaları %25 ucuz\nAlbuquerque otomatikteyken +%20 kazanır",
+            "TV-Kampagnen kosten 25 % weniger\nAlbuquerque verdient im Autopilot +20 %", "Las campañas de TV cuestan un 25 % menos\nAlbuquerque gana +20 % en automático",
+            "テレビCMが25%安い\nアルバカーキの自動運営の稼ぎ +20%", "TV 광고 비용 25% 할인\n앨버커키 자동 운영 수입 +20%"),
+    "par": ("Bristol: +20% tourists and autopilot earnings\nThe documentary costs 20% less", "Bristol'de turist ve otomatik kazanç +%20\nBelgesel dizisi %20 ucuz",
+            "Bristol: +20 % Touristen und Autopilot-Einnahmen\nDie Doku-Serie kostet 20 % weniger", "Bristol: +20 % turistas y ganancias en automático\nLa serie documental cuesta un 20 % menos",
+            "ブリストルの観光客と自動運営の稼ぎ +20%\nドキュメンタリーが20%安い", "브리스톨 관광객과 자동 운영 수입 +20%\n다큐멘터리 비용 20% 할인"),
+    "tyo": ("+5% tourists in every region\nLuxor earns +20% on autopilot\nFree, more creative balloon designs", "Bütün bölgelerde turist +%5\nLuksor otomatikteyken +%20 kazanır\nBalon tasarımları bedava ve daha yaratıcı",
+            "+5 % Touristen in allen Regionen\nLuxor verdient im Autopilot +20 %\nBallondesigns gratis und kreativer", "+5 % turistas en todas las regiones\nLuxor gana +20 % en automático\nDiseños de globo gratis y más creativos",
+            "全地域で観光客 +5%\nルクソールの自動運営の稼ぎ +20%\n気球デザインが無料で、より独創的に", "모든 지역 관광객 +5%\n룩소르 자동 운영 수입 +20%\n열기구 디자인 무료, 창의성 상승"),
+    "dxb": ("Maasai Mara earns +20% on autopilot\nRecord attempts cost 25% less", "Maasai Mara otomatikteyken +%20 kazanır\nRekor denemeleri %25 ucuz",
+            "Maasai Mara verdient im Autopilot +20 %\nRekordversuche kosten 25 % weniger", "Maasai Mara gana +20 % en automático\nLos intentos de récord cuestan un 25 % menos",
+            "マサイマラの自動運営の稼ぎ +20%\n記録挑戦が25%安い", "마사이마라 자동 운영 수입 +20%\n기록 도전 비용 25% 할인"),
 }
 for k, t in PERKS.items():
     add(f"office.{k}.perk", *t)

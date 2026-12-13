@@ -1141,6 +1141,9 @@ private struct HoldingDash: Shape {
 }
 
 /// Lays chips out in rows, wrapping when a row is full.
+/// A one-row flow reports exactly its chips' width, and the frame it is placed in can come back a hair narrower
+/// (pixel rounding): the last chip then wrapped onto a second row the card had no room for ("Gün: 30" over the
+/// dashed line), so the row is allowed a point of slack.
 struct HoldingChipFlow: Layout {
     var spacing: CGFloat = 5
 
@@ -1149,7 +1152,7 @@ struct HoldingChipFlow: Layout {
         var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0, widest: CGFloat = 0
         for v in subviews {
             let s = v.sizeThatFits(.unspecified)
-            if x > 0 && x + s.width > maxWidth {
+            if x > 0 && x + s.width > maxWidth + 1 {
                 x = 0
                 y += rowHeight + spacing
                 rowHeight = 0
@@ -1162,10 +1165,12 @@ struct HoldingChipFlow: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        // wrap where sizeThatFits wrapped: at the width offered, not the (maybe narrower) width reported back
+        let limit = bounds.minX + max(bounds.width, proposal.width ?? bounds.width) + 1
         var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
         for v in subviews {
             let s = v.sizeThatFits(.unspecified)
-            if x > bounds.minX && x + s.width > bounds.maxX {
+            if x > bounds.minX && x + s.width > limit {
                 x = bounds.minX
                 y += rowHeight + spacing
                 rowHeight = 0
