@@ -486,6 +486,9 @@ final class GameStore {
         currentRegion = state.region
         save()
         showMenu = false
+        // v144.1 (TestFlight): as with a new game, what the Apple ID owns comes back; a loaded code used to offer the
+        // Grand Tour again, and the App Store returned the old purchase at once, with no sheet
+        Task { await Shop.shared.restoreEntitlements() }
         showNextHezarfen()
         return true
     }
