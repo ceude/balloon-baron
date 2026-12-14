@@ -392,7 +392,10 @@ struct HoldingView: View {
                         SoundEngine.shared.play(.click)
                         store.autoReport = r
                     }
-                    HoldingPill(title: loc("map.go")) { store.goTo(r) }
+                    HoldingPill(title: loc("map.go")) {
+                        // v144.1: a region entered without the Grand Tour (a loaded code) asks for it, over this sheet
+                        if game.state.needsPack(r) { store.tourOfferInSheet = onClose != nil; store.showTourOffer = true } else { store.goTo(r) }
+                    }
                 } else if game.state.needsPack(r) {
                     HoldingPill(title: loc("map.openTour", storePrice(.worldTour)), style: .gold) {
                         store.tourOfferInSheet = onClose != nil

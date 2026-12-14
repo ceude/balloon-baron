@@ -98,6 +98,15 @@ final class Shop {
         await restoreEntitlements()
     }
 
+    /// v144.1: the items this Apple ID owns (the App Store's current entitlements; StoreKit answers from its cache offline).
+    func ownedItems() async -> Set<StoreItem> {
+        var owned: Set<StoreItem> = []
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let t) = result, t.revocationDate == nil, let k = item(t.productID) { owned.insert(k) }
+        }
+        return owned
+    }
+
     func restoreEntitlements() async {
         for await result in Transaction.currentEntitlements {
             if case .verified(let t) = result, t.revocationDate == nil, let k = item(t.productID) { grant(k, false) }

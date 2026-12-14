@@ -486,9 +486,13 @@ final class GameStore {
         currentRegion = state.region
         save()
         showMenu = false
-        // v144.1 (TestFlight): as with a new game, what the Apple ID owns comes back; a loaded code used to offer the
-        // Grand Tour again, and the App Store returned the old purchase at once, with no sheet
-        Task { await Shop.shared.restoreEntitlements() }
+        // v144.1: a code carries its maker's purchases. Only what this Apple ID owns stays (a buyer can't hand the
+        // Grand Tour to a friend), and what it owns comes back as with a new game
+        Task {
+            let owned = await Shop.shared.ownedItems()
+            act { $0.keepPurchases(owned) }
+            await Shop.shared.restoreEntitlements()
+        }
         showNextHezarfen()
         return true
     }
@@ -782,7 +786,8 @@ final class GameStore {
 
     /// Moves to another region (or into a new one) and closes the office pages.
     func goTo(_ r: RegionID) {
-        if let s = state, !s.owns(r), s.needsPack(r) { showTourOffer = true; return }
+        // v144.1: also a region already entered (a loaded code, a refunded Grand Tour) needs the Grand Tour to go back
+        if let s = state, s.needsPack(r) { showTourOffer = true; return }
         page = nil
         issueRegion = nil
         autoReport = nil
