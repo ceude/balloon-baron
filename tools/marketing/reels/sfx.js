@@ -24,6 +24,16 @@ if (process.env.TIMELINE) vm.runInContext(fs.readFileSync(path.resolve(process.e
 const REELS = vm.runInContext('REELS', C);
 const JOBS = process.env.TIMELINE ? process.env.NAMES.split(',').map(n => [n, vm.runInContext('PREVIEW', C)]) : reels.map(n => ['reel' + n, REELS[n]]);
 
+/* SAMPLES=<dir>: recorded takes for the 'smp' sound, decoded once to 48 kHz stereo float */
+const SAMPLE_CACHE = {};
+function sample(name) {
+  if (SAMPLE_CACHE[name]) return SAMPLE_CACHE[name];
+  const file = path.join(process.env.SAMPLES || '.', name + '.wav');
+  const raw = execFileSync(FFMPEG, ['-v', 'error', '-i', file, '-f', 'f32le', '-ac', '2', '-ar', String(SR), '-'], { maxBuffer: 1 << 30 });
+  const f = new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4), n = f.length / 2, L = new Float32Array(n), R = new Float32Array(n);
+  for (let i = 0; i < n; i++) { L[i] = f[2 * i]; R[i] = f[2 * i + 1]; }
+  return (SAMPLE_CACHE[name] = { L, R, n });
+}
 /* ---------- DSP ---------- */
 let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const noise = () => rnd() * 2 - 1;
@@ -244,6 +254,20 @@ const S = {
     }
     return b;
   },
+  /* a recorded take from SAMPLES (a folder of wavs, e.g. earshot's): o.f its name; o.off seconds into it, o.len frames
+     (looped if o.loop), o.rate a speed change (pitch with it), o.fin / o.fout fades in seconds */
+  smp(o) {
+    const src = sample(o.f), rate = o.rate || 1, off = Math.floor((o.off || 0) * SR);
+    const avail = (src.n - off) / rate, len = o.len ? Math.min(o.len / FPS * SR, o.loop ? Infinity : avail) : avail, b = buf(Math.max(1, len) / SR);
+    const fi = (o.fin || .004) * SR, fo = (o.fout || .01) * SR;
+    for (let i = 0; i < b.n; i++) {
+      let p = off + i * rate; if (o.loop) p = off + (p - off) % (src.n - off - 1);
+      const j = Math.floor(p), fr = p - j; if (j + 1 >= src.n) break;
+      const e = Math.min(1, i / fi, (b.n - i) / fo);
+      b.L[i] = (src.L[j] * (1 - fr) + src.L[j + 1] * fr) * e; b.R[i] = (src.R[j] * (1 - fr) + src.R[j + 1] * fr) * e;
+    }
+    return b;
+  },
   /* Victor's laugh: formant-synthesised "ha"s. A glottal source (harmonics with a 1/k roll-off, falling pitch, jitter)
      and a breathy "h" through three resonators tuned to an open "a" (F1 760, F2 1180, F3 2550 Hz). */
   laugh(o) {
@@ -282,7 +306,7 @@ function tones(list, type = 'triangle') {
   return b;
 }
 /* sound levels in the mix (before normalising) */
-const LEVEL = { build: .7, boom: 1, kick: .85, clap: .55, snare: .6, whoosh: .45, riser: .4, coin: .35, kaching: .55, fwoosh: .55, scratch: .6, bwomp: .6, tick: .3, tock: .3, pop: .4, ding: .4, shimmer: .45, laugh: 1.6, uiclick: .5, uicoin: .45, fanfare: .45, uitick: .35, tap: .5, buzz: .5, notif: .4, glitch: .4, jingle: .35, rewind: .45, sting: .9, pencil: .35, amb: .5 };
+const LEVEL = { smp: 1, build: .7, boom: 1, kick: .85, clap: .55, snare: .6, whoosh: .45, riser: .4, coin: .35, kaching: .55, fwoosh: .55, scratch: .6, bwomp: .6, tick: .3, tock: .3, pop: .4, ding: .4, shimmer: .45, laugh: 1.6, uiclick: .5, uicoin: .45, fanfare: .45, uitick: .35, tap: .5, buzz: .5, notif: .4, glitch: .4, jingle: .35, rewind: .45, sting: .9, pencil: .35, amb: .5 };
 /* a short room on a send, for claps, the laugh, bells */
 const SEND = { build: .15, clap: .25, snare: .2, laugh: .22, ding: .35, shimmer: .4, kaching: .25, pop: .2, bwomp: .2 };
 function room(L, R) {
@@ -347,7 +371,7 @@ for (const [n, R] of JOBS) {
   for (const [f, name, o = {}] of R.sfx.slice().sort((a, b) => a[0] - b[0])) {
     const s = S[name](o), g = (o.g ?? 1) * LEVEL[name], at = Math.round(f / FPS * SR) - (s.pre || 0), send = SEND[name] || 0;
     for (let i = 0; i < s.n; i++) { const j = at + i; if (j < 0 || j >= len) continue; L[j] += s.L[i] * g; Rr[j] += s.R[i] * g; if (send) { sL[j] += s.L[i] * g * send; sR[j] += s.R[i] * g * send; } }
-    map.push(`${(f / FPS).toFixed(2).padStart(6)}s  f${String(f).padStart(3)}  ${name}${o.n ? ' x' + o.n : ''}${o.len ? ` (from ${((f - o.len) / FPS).toFixed(2)}s)` : ''}`);
+    map.push(`${(f / FPS).toFixed(2).padStart(6)}s  f${String(f).padStart(3)} ${name}${o.f ? ":" + o.f : ""}${o.n ? ' x' + o.n : ''}${o.len ? ` (from ${((f - o.len) / FPS).toFixed(2)}s)` : ''}`);
   }
   room(sL, sR); for (let i = 0; i < len; i++) { L[i] += sL[i]; Rr[i] += sR[i]; }
   if (R.music) { const m = musicBed(R.frames); for (let i = 0; i < len; i++) { L[i] += m.L[i] * .9; Rr[i] += m.R[i] * .9; } }

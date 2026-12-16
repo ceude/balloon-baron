@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "The reels' renderer: howto4.html draws its 3D shots with three.js (npm install here first).",
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}
