@@ -41,7 +41,7 @@ for tok in SCRIPT.split():
     disp, _, spoken = tok.partition('|')
     sw = [re.sub(r"[^a-z']", '', x.lower()) for x in (spoken.split('_') if spoken else [disp])]
     shown.append(disp); span.append((len(words), len(words) + len(sw) - 1)); words += sw
-EXTRA = {'thermals': 'TH ER M AH L Z', 'downdrafts': 'D AW N D R AE F T S', 'cappadocia': 'K AE P AH D OW SH AH'}
+EXTRA = {'thermals': 'TH ER M AH L Z', 'downdrafts': 'D AW N D R AE F T S', 'cappadocia': 'K AE P AH D OW SH AH', 'maasai': 'M AA S AY'}
 for w in set(words):
     if d.lookup_word(w) is None: d.add_word(w, EXTRA[w], True)
 d.set_align_text(' '.join(words))
@@ -59,12 +59,13 @@ for i in range(len(segs)):
             if i + 1 < len(segs) and segs[i + 1][0] < n1: segs[i + 1] = (n1, max(segs[i + 1][1], n1 + .05))
 # HOLD="Wicker.=0.8,walls?=0.7": the pause after those words keeps that long (padded with silence if it was shorter)
 HOLD = {k: float(v) for k, v in (x.rsplit('=', 1) for x in os.environ['HOLD'].split(','))} if os.environ.get('HOLD') else {}
-ends = [(segs[b][1], shown[i]) for i, (a, b) in enumerate(span)]
-cuts, pads = [], []
+ends = [(segs[b][1], shown[i], i) for i, (a, b) in enumerate(span)]
+cuts, pads, held = [], [], set()
 for s, e in sil:
-    prev = max((x for x in ends if x[0] <= s + .12), default=(0, ''))
-    hold = HOLD.get(prev[1])
+    prev = max((x for x in ends if x[0] <= s + .12), default=(0, '', -1))
+    hold = HOLD.get(prev[1]) if prev[2] not in held else None   # only the first pause after the word is held
     if hold is not None:
+        held.add(prev[2])
         print(f'pause after {prev[1]!r}: {e - s:.2f} s, held at {hold:.2f} s')
         if e - s > hold: cuts.append((s + hold / 2, e - hold / 2))
         else: pads.append(((s + e) / 2, hold - (e - s)))
