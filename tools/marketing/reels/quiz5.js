@@ -277,14 +277,27 @@ function captions5(t) {
 }
 
 /* ---------- the shots ---------- */
+/* optional real photos of the five places for the names (raw/photos/<region>.jpg next to raw/clips, supplied by hand, not in the repo).
+   Each is framed for portrait at (fx, fy); a photo that gives the answer away must have its balloons removed first. */
+let PHOTO5 = {};
+const PHOTO5_AT = { cap: [.54, .5], abq: [.42, .45], lux: [.22, .5], bri: [.3, .45], mara: [.6, .5] };
+async function photo5(img, r, t, a, b, whip) {
+  const u = t - a, k = clamp(u / Math.max(.2, b - a), 0, 1), [fx, fy] = PHOTO5_AT[r] || [.5, .5];
+  const z = lerp(1.02, 1.14, eOut(k)), w = whip ? 1 - prog(u, 0, .16) : 0;
+  ctx.save(); ctx.filter = 'contrast(1.06) saturate(1.1)';
+  if (w > 0) for (let i = 5; i >= 0; i--) { ctx.globalAlpha = i ? .22 : 1; coverIn(img, 0, 0, W, H, z * (1 + w * (.35 + i * .05)), fx, fy); }
+  else coverIn(img, 0, 0, W, H, z, fx, fy);
+  ctx.restore();
+}
 const FLEET5 = [['qearly', 1], ['qtown10', 10], ['qtown40', 40], ['qcap', 380]];
 async function scene5(t, f) {
   const [id, a, b] = seg5(t), u = t - a, whip = !!WHIP5[id];
   const P = id.startsWith('n_') || id.startsWith('f_') ? PL[id.slice(2).replace(/\d$/, '')] : null;
   if (id.startsWith('n_')) {
     /* the names: the town at dawn, its sky empty, a fast push-in */
-    await cam5('qe' + P.r, t, a, b, { z0: 1.0, z1: 1.2, fy0: .4, fy1: .47, whip: whip, start: 10 * P.i, len: 1.2 });
-    grade5(); shade5(.3, .42);
+    const ph = PHOTO5[P.r];
+    if (ph) { await photo5(ph, P.r, t, a, b, whip); grade5(.55); shade5(.3, .42); }
+    else { await cam5('qe' + P.r, t, a, b, { z0: 1.0, z1: 1.2, fy0: .4, fy1: .47, whip: whip, start: 10 * P.i, len: 1.2 }); grade5(); shade5(.3, .42); }
   } else if (['grid', 'pause', 'comment', 'gotit', 'reveal'].includes(id)) {
     const frz = T5.pause + .1, ct = t < frz ? null : (frz - at5('grid')) * .8;
     if (id === 'grid') await grid5(t);
@@ -402,7 +415,10 @@ function overlays5(t, id) {
 REELS[17] = {
   frames: HT(TOT5),
   grain: .035,
-  async init() { sprites(); },
+  async init() {
+    sprites();
+    for (const p of PLACES) PHOTO5[p.r] = await loadImg(`${CLIPDIR}/../photos/${p.r}.jpg`).catch(() => null);
+  },
   async draw(f) {
     const t = f / FPS;
     /* a small shake on the reveal and the baron hits */
