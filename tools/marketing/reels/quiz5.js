@@ -177,7 +177,10 @@ async function grid5(t, o = {}) {
     rrect(x, y, w, h, 26); ctx.clip();
     const sk = o.sky || 0, [z, fx, fy0] = TILE_Z[i], zz = lerp(z * (1.02 + .05 * prog(t, a, a + 8)), 1.6, sk), fy = lerp(fy0, .2, sk);
     ctx.filter = o.filter || GRADE;
-    coverIn(await clip('qe' + p.r, ct), x, y, w, h, zz, fx, fy);
+    /* the cover alone (quiz5.html?photos) shows the five places' photos in the tiles instead of the towns */
+    const ph = PHOTO_GRID5 && PHOTO5[p.r];
+    if (ph) { ctx.filter = 'contrast(1.06) saturate(1.1)'; coverIn(ph, x, y, w, h, 1.02, (PHOTO5_AT[p.r] || [.5])[0], .5); }
+    else coverIn(await clip('qe' + p.r, ct), x, y, w, h, zz, fx, fy);
     if (o.full > 0) {
       /* the answer: the same dawn with its balloons, wiped up from the horizon */
       const k = clamp(o.full * 1.6 - i * .15, 0, 1); if (k > 0) { ctx.save(); ctx.beginPath(); ctx.rect(x, y + h * (1 - eOut(k)) - 2, w, h + 4); ctx.clip(); coverIn(await clip('q' + p.r, ct), x, y, w, h, zz, fx, fy); ctx.restore(); }
@@ -280,6 +283,7 @@ function captions5(t) {
 /* optional real photos of the five places for the names (raw/photos/<region>.jpg next to raw/clips, supplied by hand, not in the repo).
    Each is framed for portrait at (fx, fy); a photo that gives the answer away must have its balloons removed first. */
 let PHOTO5 = {};
+const PHOTO_GRID5 = typeof location !== 'undefined' && /[?&]photos\b/.test(location.search);
 const PHOTO5_AT = { cap: [.54, .5], abq: [.42, .45], lux: [.22, .5], bri: [.3, .45], mara: [.6, .5] };
 async function photo5(img, r, t, a, b, whip) {
   const u = t - a, k = clamp(u / Math.max(.2, b - a), 0, 1), [fx, fy] = PHOTO5_AT[r] || [.5, .5];
